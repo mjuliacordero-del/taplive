@@ -65,22 +65,16 @@ small{color:#666}
  </div>
  <div class="card">
   <h2>Pricing and pay (change to test)</h2>
-  <div class="row"><span>Pricing (just a starting point, every number below can be edited)</span>
-   <select id="preset" onchange="applyPreset()">
-    <option value="decided">50QBM: $497 + $50 per QBM; setter $25 per QBM </option>
-    <option value="abe">25QBM: $497 + $25 per QBM; setter $400 + $10 per QBM</option>
-   </select></div>
   <div class="row"><span>Client fee a month ($)</span><input type="number" id="fee" value="497"></div>
   <div class="row"><span>Client pays per QBM ($)</span><input type="number" id="qp" value="50"></div>
   <div class="row"><span>Setter base a month ($)</span><input type="number" id="base" value="0"></div>
   <div class="row"><span>Setter gets per QBM ($)</span><input type="number" id="sp" value="25"></div>
-  <div class="row"><span>Leads a month (all clients)</span><select id="leadsel" onchange="setLeads()"><option value="100">100 leads</option><option value="1000" selected>1,000 leads</option><option value="10000">10,000 leads</option><option value="custom">Custom</option></select></div>
-  <div class="row"><span>Leads (type to override)</span><input type="number" id="leads" value="1000"></div>
+  <div class="row"><span>Leads a month (all clients)</span><input type="number" id="leads" value="1000"></div>
   <div class="row"><span>Clients paying the monthly fee</span><input type="number" id="clients" value="1"></div>
-  <div class="row"><span>Setters on the team</span><input type="number" id="setters" value="1"></div>
+  <div class="row"><span>Setters needed (calculated from leads)*</span><input type="number" id="setters" value="1" readonly style="background:#eee"></div>
   <div class="row"><span>Average call, minutes (talk)</span><input type="number" step="0.1" id="call" value="2"></div>
   <div class="row"><span>Wrap-up, minutes</span><input type="number" step="0.1" id="wrap" value="0.5"></div>
-  <div class="row"><span>Paid hours a month per setter</span><input type="number" id="hours" value="160"></div>
+  <input type="hidden" id="hours" value="173">
  </div>
 </div>
 
@@ -90,21 +84,17 @@ small{color:#666}
   <div id="funnel"></div>
  </div>
  <div class="big w"><div class="l">1) Paid to an "average" setter a month</div><div class="v" id="per">-</div><div class="s" id="perS"></div></div>
- <div class="card fbox"><div id="flags"></div></div>
- <div class="big"><div class="l">2) Left for TapLive a month</div><div class="v" id="left">-</div><div class="s" id="leftS"></div></div>
+ <div class="big"><div class="l">2) TapLive revenue a month</div><div class="v" id="left">-</div><div class="s" id="leftS"></div></div>
  <div id="loss"></div>
+ <div class="card" style="border:2px solid var(--ink)">
+  <h2>Target check: 20% setters / 80% TapLive</h2>
+  <div style="display:flex;height:34px;border-radius:4px;overflow:hidden;margin:6px 0 8px;font-weight:700;color:#fff;font-size:14px"><div id="tsBar" style="background:#b45309;display:flex;align-items:center;justify-content:center;min-width:0"></div><div id="tlBar" style="background:#0b6b4c;display:flex;align-items:center;justify-content:center;min-width:0"></div></div>
+  <div id="tsTxt" style="font-size:15px"></div>
+ </div>
  <div class="card setter">
  <div class="sec">
-  <h2>What an average setter should earn</h2>
-  <p style="margin:0 0 6px;font-size:14px">Average pay for gig-economy work, used as the line to compare setter pay against (160 paid hours a month):</p>
-  <table><tr><th>Where</th><th class="n">An hour</th><th class="n">A month</th></tr>
-  <tr><td>US</td><td class="n">$23</td><td class="n">$3,680</td></tr>
-  <tr><td>LATAM</td><td class="n">$15.63</td><td class="n">$2,500</td></tr></table>
-  <p style="margin:6px 0 0;font-size:13px;color:#555">Other regions would have their own average. Below it, setters earn less than the market pays for similar work.</p>
- </div>
- <div class="sec">
   <h2>Why setters must be busy, but not too busy</h2>
-  <p style="margin:0 0 6px;font-size:14px"><b>Too idle:</b> we pay setters for time with no leads, so the cost of each booked meeting rises and the money left for TapLive falls.</p>
+  <p style="margin:0 0 6px;font-size:14px"><b>Too idle:</b> we pay setters for time with no leads, so the cost of each booked meeting rises and TapLive revenue falls.</p>
   <p style="margin:0 0 6px;font-size:14px"><b>Too busy:</b> a lead who taps has to wait, and the promise is a live person within seconds. Waits grow fast once people are near full. Setters also burn out.</p>
   <p style="margin:0 0 6px;font-size:14px"><b>Small teams need more slack.</b> With one setter, a single long call makes everyone behind it wait. With more setters sharing the leads, each can be busier and leads still get answered fast.</p>
   <p style="margin:0;font-size:13px;color:#555">Busy limits used here (an estimate from standard queueing math): 1 setter about 20%, 3 about 48%, 5 about 58%, 10 about 70%, 20 about 79%. Call centers usually aim for 75 to 85% and treat 85% as the ceiling.</p>
@@ -114,10 +104,6 @@ small{color:#666}
 </div>
 </div>
 
-<div class="card">
- <h2>Which factor moves the answer most?</h2>
- <div id="sweep" style="font-size:18px"></div>
- </div>
 
 <div class="card">
  <h2>Saved scenarios</h2>
@@ -125,6 +111,15 @@ small{color:#666}
  <div style="margin-top:8px"><button onclick="clearScn()">Clear saved</button></div>
 </div>
 
+<div class="card">
+  <h2>Gig economy average pay. May not be comparable.</h2>
+  <p style="margin:0 0 6px;font-size:14px">Average pay for gig-economy work:</p>
+  <table><tr><th>Where</th><th class="n">An hour</th><th class="n">A month</th></tr>
+  <tr><td>US</td><td class="n">$23</td><td class="n">$3,680</td></tr>
+  <tr><td>LATAM</td><td class="n">$14.45</td><td class="n">$2,500</td></tr></table>
+  <p style="margin:6px 0 0;font-size:13px;color:#555">Other regions would have their own average.</p>
+</div>
+<p style="font-size:13px;color:#555;line-height:1.6"><i>*Setter capacity assumes 173 paid hours a month per setter (40 hours a week × 4.33 weeks).<br>*Only people who stay past 15 seconds take setter time.<br>*Average setter pay = total pay ÷ setters. That includes the per-setter base.<br>*Leads are spread evenly across the month. Real leads arrive in bursts, which is why the busy limits exist.</i></p>
 </div>
 <script>
 var F=[
@@ -152,27 +147,18 @@ function build(){
  $('factors').innerHTML=h;
 }
 function mv(k,v){pos[k]=parseInt(v);calc()}
-function setLeads(){
- var v=$('leadsel').value;if(v==='custom')return;
- $('leads').value=v;
- $('clients').value=(v==='10000'?5:1);$('setters').value=(v==='10000'?5:1);
- calc();
-}
 function busyLimit(n){var t=[[1,.20],[2,.38],[3,.48],[5,.58],[10,.70],[20,.79]];if(n<=1)return .20;for(var i=1;i<t.length;i++){if(n<=t[i][0]){var a=t[i-1],b=t[i];return a[1]+(b[1]-a[1])*(n-a[0])/(b[0]-a[0])}}return .79}
-function applyPreset(){
- var p=$('preset').value;
- if(p==='decided'){$('fee').value=497;$('qp').value=50;$('base').value=0;$('sp').value=25}
- else{$('fee').value=497;$('qp').value=25;$('base').value=400;$('sp').value=10}
- calc();
-}
+function needSetters(mins,per1){if(!per1)return 1;if(mins/per1/.79>20){return Math.ceil(mins/per1/.79)}for(var k=1;k<=20;k++){if(mins/(k*per1)<=busyLimit(k))return k}return 21}
 function n(id){return parseFloat($(id).value)||0}
 function run(p){
- var leads=n('leads'),clients=n('clients'),setters=Math.max(1,n('setters'));
+ var leads=n('leads'),clients=n('clients');
  var taps=leads*p.tap/100, stay=taps*p.stay/100, qual=stay*p.qual/100, qbm=qual*p.book/100;
+ var mins=stay*(n('call')+n('wrap'));
+ var per1=n('hours')*60,setters=needSetters(mins,per1);
+ var cap=setters*per1;
  var rev=clients*n('fee')+qbm*n('qp');
  var pay=setters*n('base')+qbm*n('sp');
- var mins=stay*(n('call')+n('wrap'));
- var cap=setters*n('hours')*60;
+
  return {taps:taps,stay:stay,qual:qual,qbm:qbm,feeRev:clients*n('fee'),qbmRev:qbm*n('qp'),rev:rev,pay:pay,left:rev-pay,per:pay/setters,busy:cap?mins/cap:0,setters:setters,mins:mins};
 }
 function cur(){var p={};F.forEach(function(f){p[f.k]=pct(f.k)});return p}
@@ -199,42 +185,31 @@ function calc(){
  $('left').textContent=$$(r.left);
  $('leftS').textContent='Client pays '+$$(r.rev)+', setters get '+$$(r.pay)+(r.rev?' ('+Math.round(r.left/r.rev*100)+'% left)':'');
  $('per').textContent=$$(r.per);
- var fl=3680,la=2500;
+ var tot=r.rev,sp=tot>0?r.pay/tot*100:0,tl=100-sp;
+ $('tsBar').style.width=Math.max(0,Math.min(100,sp))+'%';$('tlBar').style.width=Math.max(0,Math.min(100,tl))+'%';
+ $('tsBar').textContent=sp>=8?'Setters '+sp.toFixed(1)+'%':'';$('tlBar').textContent=tl>=8?'TapLive '+tl.toFixed(1)+'%':'';
+ $('tsTxt').innerHTML='Of every client dollar ('+$$(tot)+'), <b>setters get '+sp.toFixed(1)+'%</b> ('+$$(r.pay)+') and <b>TapLive keeps '+tl.toFixed(1)+'%</b> ('+$$(r.left)+'). Target: 20% / 80%. '+(Math.abs(sp-20)<0.5?'On target.':(sp>20?'Setters are '+(sp-20).toFixed(1)+' points above the 20% target.':'Setters are '+(20-sp).toFixed(1)+' points below the 20% target.'));
+ var fl=3680,la=2500;$('setters').value=r.setters;
  $('perS').textContent=r.setters+' setters share '+N(r.qbm)+' QBMs. US floor $3,680; LATAM floor $2,500.';
  var fh='';
- if(r.per<la)fh+='<div class="flag bad">Average setter earns less than the LATAM floor ($2,500). Setters carry the slow-month risk.</div>';
- else if(r.per<fl)fh+='<div class="flag warn">Above the LATAM floor, below the US floor ($3,680).</div>';
- else fh+='<div class="flag ok">Average setter is at or above the US floor ($3,680).</div>';
+ 
  $('loss').innerHTML=r.left<0?'<div class="flag bad">TapLive loses money here. Every model should leave TapLive a profit.</div>':'';
- var lim=busyLimit(r.setters);
- if(r.busy>lim)fh+='<div class="flag bad">Setters would be '+Math.round(r.busy*100)+'% busy. Fast answers only hold near '+Math.round(lim*100)+'% for '+r.setters+' setter(s) (estimate). Leads will wait.</div>';
- else fh+='<div class="flag ok">Setters about '+Math.round(r.busy*100)+'% busy (limit about '+Math.round(lim*100)+'% for '+r.setters+' setter(s), estimate).</div>';
- $('flags').innerHTML=fh;
  $('funnel').innerHTML=funnel(p,r);
- var best=null;
- F.forEach(function(f){
-  var a=Object.assign({},p),b=Object.assign({},p);
-  a[f.k]=parseFloat($('v_'+f.k+'_0').value)||0;b[f.k]=parseFloat($('v_'+f.k+'_'+(f.vals.length-1)).value)||0;
-  var sw=Math.abs(run(b).left-run(a).left);
-  if(!best||sw>best.sw)best={n:f.n.replace(/ \(.*\)/,''),sw:sw};
- });
- $('sweep').innerHTML='<b>'+best.n+'</b> moves what is left for TapLive the most: '+$$(best.sw)+' a month from its lowest to its highest setting.';
 }
 function saveScn(){
  var p=cur(),r=run(p);
- saved.push({p:p,r:r,m:$('preset').options[$('preset').selectedIndex].text.split(':')[0]});
+ saved.push({p:p,r:r,m:'$'+n('fee')+' + $'+n('qp')+'/QBM; setter $'+n('base')+' + $'+n('sp')+'/QBM'});
  drawSaved();
 }
 function clearScn(){saved=[];drawSaved()}
 function drawSaved(){
  if(!saved.length){$('saved').innerHTML='<tr><td>Nothing saved yet. Set the sliders, then press Save.</td></tr>';return}
- var h='<tr><th>#</th><th>Pricing</th><th class="n">Tap</th><th class="n">Stay</th><th class="n">Qual</th><th class="n">Book</th><th class="n">QBMs</th><th class="n">Left for LMD</th><th class="n">Avg setter</th><th class="n">Busy</th></tr>';
+ var h='<tr><th>#</th><th>Pricing</th><th class="n">Tap</th><th class="n">Stay</th><th class="n">Qual</th><th class="n">Book</th><th class="n">QBMs</th><th class="n">TapLive revenue</th><th class="n">Avg setter</th><th class="n">Busy</th></tr>';
  saved.forEach(function(s,i){
   h+='<tr><td>'+(i+1)+'</td><td>'+s.m+'</td><td class="n">'+s.p.tap+'%</td><td class="n">'+s.p.stay+'%</td><td class="n">'+s.p.qual+'%</td><td class="n">'+s.p.book+'%</td><td class="n">'+N(s.r.qbm)+'</td><td class="n '+(s.r.left<0?'neg':'pos')+'">'+$$(s.r.left)+'</td><td class="n">'+$$(s.r.per)+'</td><td class="n">'+Math.round(s.r.busy*100)+'%</td></tr>';
  });
  $('saved').innerHTML=h;
 }
-$('leads').addEventListener('input',function(){$('leadsel').value='custom'});
-['fee','qp','base','sp','leads','clients','setters','call','wrap','hours'].forEach(function(i){$(i).addEventListener('input',calc)});
+['fee','qp','base','sp','leads','clients','call','wrap','hours'].forEach(function(i){$(i).addEventListener('input',calc)});
 build();calc();drawSaved();
 </script></body></html>
