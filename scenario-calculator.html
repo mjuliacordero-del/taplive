@@ -40,7 +40,7 @@ td.n,th.n{text-align:right}
 .setter{border:2px solid var(--ink)}.setter .sec:first-child{margin-top:0;padding-top:0;border-top:0}
 .fbox{border:2px solid var(--ink);padding:10px 12px;margin-bottom:12px}.fbox .flag:first-child{margin-top:0}#loss .flag{margin:0 0 12px}
 .sec{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-.target{background:#000;color:#fff;border:0;padding:20px 22px}.target h2{font-size:21px}#tsBar,#tlBar{white-space:nowrap}#saved{min-width:900px}
+.target{background:#000;color:#fff;border:0;padding:20px 22px}.target h2{font-size:21px}#tsBar,#tlBar{white-space:pre;text-align:center;line-height:1.35}@media(max-width:860px){#tsBar,#tlBar{font-size:12px}}#saved{min-width:900px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:16px}.pair>*{margin:0}.pair .big{display:flex;flex-direction:column;justify-content:center}.pair .big .v{font-size:44px}
 @media(max-width:860px){.pair{grid-template-columns:1fr}}
 small{color:#666}
@@ -90,7 +90,7 @@ small{color:#666}
  <div id="loss"></div>
  <div class="card target">
   <h2>Target check: 20% setters / 80% TapLive</h2>
-  <div style="display:flex;height:34px;border-radius:4px;overflow:hidden;margin:6px 0 8px;font-weight:700;color:#fff;font-size:14px"><div id="tsBar" style="background:#b45309;display:flex;align-items:center;justify-content:center;min-width:0"></div><div id="tlBar" style="background:#0a8a5f;display:flex;align-items:center;justify-content:center;min-width:0"></div></div>
+  <div style="display:flex;height:60px;border-radius:4px;overflow:hidden;margin:6px 0 8px;font-weight:700;color:#fff;font-size:14px"><div id="tsBar" style="background:#b45309;display:flex;align-items:center;justify-content:center;min-width:0"></div><div id="tlBar" style="background:#0a8a5f;display:flex;align-items:center;justify-content:center;min-width:0"></div></div>
   <div id="tsTxt" style="font-size:15px"></div>
  </div>
  <div class="card setter">
@@ -192,7 +192,7 @@ function calc(){
  $('per').textContent=$$(r.per);
  var tot=r.rev,sp=tot>0?r.pay/tot*100:0,tl=100-sp;
  $('tsBar').style.width=Math.max(0,Math.min(100,sp))+'%';$('tlBar').style.width=Math.max(0,Math.min(100,tl))+'%';
- $('tsBar').textContent=sp>=8?(sp>=32?'Setters ':'')+sp.toFixed(1)+'%':'';$('tlBar').textContent=tl>=8?(tl>=32?'TapLive ':'')+tl.toFixed(1)+'%':'';
+ $('tsBar').textContent=sp>=8?(sp>=17?'Setters\n':'')+sp.toFixed(1)+'%':'';$('tlBar').textContent=tl>=8?(tl>=17?'TapLive\n':'')+tl.toFixed(1)+'%':'';
  $('tsTxt').innerHTML='Of every client dollar ('+$$(tot)+'), <b>setters get '+sp.toFixed(1)+'%</b> ('+$$(r.pay)+') and <b>TapLive keeps '+tl.toFixed(1)+'%</b> ('+$$(r.left)+'). Target: 20% / 80%. '+(Math.abs(sp-20)<0.5?'On target.':(sp>20?'Setters are '+(sp-20).toFixed(1)+' points above the 20% target.':'Setters are '+(20-sp).toFixed(1)+' points below the 20% target.'));
  var fl=3680,la=2500;$('setters').value=r.setters;
  $('perS').textContent=r.setters+' setters share '+N(r.qbm)+' QBMs. US floor $3,680; LATAM floor $2,500.';
@@ -210,9 +210,10 @@ function clearScn(){saved=[];drawSaved()}
 function split(r){if(!(r.rev>0))return '-';var sp=r.pay/r.rev*100,d=sp-20;return '<b>'+sp.toFixed(1)+'% / '+(100-sp).toFixed(1)+'%</b><br><small>'+(Math.abs(d)<0.5?'On target':'Setters '+Math.abs(d).toFixed(1)+' points '+(d>0?'above':'below'))+'</small>'}
 function drawSaved(){
  if(!saved.length){$('saved').innerHTML='<tr><td>Nothing saved yet. Set the sliders, then press Save.</td></tr>';return}
- var h='<tr><th>#</th><th>Pricing</th><th class="n">Leads a month</th><th class="n">Tap</th><th class="n">Stay</th><th class="n">Qual</th><th class="n">Book</th><th class="n">QBMs</th><th class="n">TapLive revenue</th><th class="n">Target check<br>20% setters / 80% TapLive</th><th class="n">Avg setter</th><th class="n">Busy</th></tr>';
+ var c=function(x,k){return '<td class="n '+(k||'')+'">'+x+'</td>'},H=function(x){return '<th class="n">'+x+'</th>'};
+ var h='<tr><th>#</th>'+['Leads a month','Tap','Stay','Qualified','Booked','QBMs','TapLive revenue','Average setter','Busy','Target check<br>setters / TapLive'].map(H).join('')+'<th>Pricing</th></tr>';
  saved.forEach(function(s,i){
-  h+='<tr><td>'+(i+1)+'</td><td>'+s.m+'</td><td class="n">'+N(s.leads)+'</td><td class="n">'+s.p.tap+'%</td><td class="n">'+s.p.stay+'%</td><td class="n">'+s.p.qual+'%</td><td class="n">'+s.p.book+'%</td><td class="n">'+N(s.r.qbm)+'</td><td class="n '+(s.r.left<0?'neg':'pos')+'">'+$$(s.r.left)+'</td><td class="n">'+split(s.r)+'</td><td class="n">'+$$(s.r.per)+'</td><td class="n">'+Math.round(s.r.busy*100)+'%</td></tr>';
+  h+='<tr><td>'+(i+1)+'</td>'+c('<b>'+N(s.leads)+'</b>')+c(s.p.tap+'%')+c(s.p.stay+'%')+c(s.p.qual+'%')+c(s.p.book+'%')+c(N(s.r.qbm))+c($$(s.r.left),s.r.left<0?'neg':'pos')+c($$(s.r.per))+c(Math.round(s.r.busy*100)+'%')+c(split(s.r))+'<td><small>'+s.m+'</small></td></tr>';
  });
  $('saved').innerHTML=h;
 }
