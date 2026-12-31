@@ -6,7 +6,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:1.4}
 .wrap{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
-h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}
+h1{font-size:26px;margin:0 0 14px}h2{font-size:17px;margin:0 0 10px}
 .sub{color:#555;margin:0 0 14px}
 .note{background:var(--ta);border-left:6px solid var(--a);padding:10px 14px;margin:0 0 18px;font-size:14px}
 .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
@@ -42,17 +42,16 @@ small{color:#666}
 </style></head><body><div class="wrap">
 
 <h1>TapLive scenario calculator</h1>
-<p class="sub">Move the four funnel sliders from Low to Medium to High. See what is left for LMD (TapLive) and what an average setter earns.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 10px">
  <div style="background:var(--t);border:2px solid var(--g);border-radius:8px;padding:12px 16px">
   <div style="font-weight:700;color:var(--g);font-size:13px">THIS PAGE IS FOR</div>
   <div style="font-size:19px;font-weight:700;margin:2px 0 4px">Appointment setter</div>
-  <div style="font-size:14px">Sets a meeting with someone who has an urgent need (home services: something broken). Urgency makes them likely qualified.</div>
+  <div style="font-size:14px">Sets appointments for someone with a need.</div>
  </div>
  <div style="background:#fff;border:2px dashed #aaa;border-radius:8px;padding:12px 16px;color:#555">
   <div style="font-weight:700;font-size:13px">NOT THIS PAGE</div>
   <div style="font-size:19px;font-weight:700;margin:2px 0 4px">Table setter</div>
-  <div style="font-size:14px">Sets the table for a sale. Probably a different model.</div>
+  <div style="font-size:14px">Sets appointments for someone with a desire. Probably a different model than this one.</div>
  </div>
 </div>
 
@@ -71,7 +70,7 @@ small{color:#666}
   <div class="row"><span>Pricing (just a starting point, every number below can be edited)</span>
    <select id="preset" onchange="applyPreset()">
     <option value="decided">50QBM: $497 + $50 per QBM; setter $25 per QBM </option>
-    <option value="abe">25QBM: $497 + $25 per QBM; setter $400 + $10 per QBM (Abe's proposal)</option>
+    <option value="abe">25QBM: $497 + $25 per QBM; setter $400 + $10 per QBM</option>
    </select></div>
   <div class="row"><span>Client fee a month ($)</span><input type="number" id="fee" value="497"></div>
   <div class="row"><span>Client pays per QBM ($)</span><input type="number" id="qp" value="50"></div>
@@ -132,7 +131,7 @@ small{color:#666}
 </div>
 <script>
 var F=[
- {k:'tap',n:'Tap % (of leads who tap)',vals:[50,60,70],st:'Not measured. 50 / 60 / 70 are test values.'},
+ {k:'tap',n:'Tap % (of all leads)',vals:[50,60,70],st:'Not measured. 50 / 60 / 70 are test values.'},
  {k:'stay',n:'Stay past 15 seconds % (did not hang up)',vals:[70,80,90],st:'Not measured. Staying past 15 seconds counts as not hanging up. Values are assumptions.'},
  {k:'qual',n:'Qualified % (of those who stay)',vals:[50,70,90],st:'Not measured. Urgent home-service leads should run high. assumptions.'},
  {k:'book',n:'Booking rate % (of the qualified)',vals:[20,30,40],st:'30% is average, 20% below average, 40% above average. Of the qualified.'}
@@ -213,8 +212,8 @@ function calc(){
  else fh+='<div class="flag ok">Average setter is at or above the US floor ($3,680).</div>';
  if(r.left<0)fh+='<div class="flag bad">TapLive loses money here. Every model should leave TapLive a profit.</div>';
  var lim=busyLimit(r.setters);
- if(r.busy>lim)fh+='<div class="flag bad">Setters would be '+Math.round(r.busy*100)+'% busy. Fast answers only hold near '+Math.round(lim*100)+'% for '+r.setters+' setter(s) (Claude estimate). Leads will wait.</div>';
- else fh+='<div class="flag ok">Setters about '+Math.round(r.busy*100)+'% busy (limit about '+Math.round(lim*100)+'% for '+r.setters+' setter(s), Claude estimate).</div>';
+ if(r.busy>lim)fh+='<div class="flag bad">Setters would be '+Math.round(r.busy*100)+'% busy. Fast answers only hold near '+Math.round(lim*100)+'% for '+r.setters+' setter(s) (estimate). Leads will wait.</div>';
+ else fh+='<div class="flag ok">Setters about '+Math.round(r.busy*100)+'% busy (limit about '+Math.round(lim*100)+'% for '+r.setters+' setter(s), estimate).</div>';
  $('flags').innerHTML=fh;
  $('funnel').innerHTML=funnel(p,r);
  $('money').innerHTML='<tr><th>Item</th><th class="n">A month</th></tr>'
