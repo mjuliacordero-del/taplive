@@ -37,7 +37,8 @@ td.n,th.n{text-align:right}
 .ok{background:var(--t);border-color:var(--g)}.bad{background:var(--tr);border-color:var(--r)}.warn{background:var(--ta);border-color:var(--a)}
 .tag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;margin-left:6px}
 .D{background:var(--t);color:var(--g)}.G{background:var(--ta);color:var(--a)}.U{background:var(--tr);color:var(--r)}
-.setter{border:2px solid var(--ink)}.setter .flag:first-child{margin-top:0}
+.setter{border:2px solid var(--ink)}.setter .sec:first-child{margin-top:0;padding-top:0;border-top:0}
+.fbox{border:2px solid var(--ink);padding:10px 12px;margin-bottom:12px}.fbox .flag:first-child{margin-top:0}#loss .flag{margin:0 0 12px}
 .sec{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 small{color:#666}
 </style></head><body><div class="wrap">
@@ -89,9 +90,10 @@ small{color:#666}
   <div id="funnel"></div>
  </div>
  <div class="big w"><div class="l">1) Paid to an "average" setter a month</div><div class="v" id="per">-</div><div class="s" id="perS"></div></div>
+ <div class="card fbox"><div id="flags"></div></div>
  <div class="big"><div class="l">2) Left for TapLive a month</div><div class="v" id="left">-</div><div class="s" id="leftS"></div></div>
+ <div id="loss"></div>
  <div class="card setter">
- <div id="flags"></div>
  <div class="sec">
   <h2>What an average setter should earn</h2>
   <p style="margin:0 0 6px;font-size:14px">Average pay for gig-economy work, used as the line to compare setter pay against (160 paid hours a month):</p>
@@ -203,7 +205,7 @@ function calc(){
  if(r.per<la)fh+='<div class="flag bad">Average setter earns less than the LATAM floor ($2,500). Setters carry the slow-month risk.</div>';
  else if(r.per<fl)fh+='<div class="flag warn">Above the LATAM floor, below the US floor ($3,680).</div>';
  else fh+='<div class="flag ok">Average setter is at or above the US floor ($3,680).</div>';
- if(r.left<0)fh+='<div class="flag bad">TapLive loses money here. Every model should leave TapLive a profit.</div>';
+ $('loss').innerHTML=r.left<0?'<div class="flag bad">TapLive loses money here. Every model should leave TapLive a profit.</div>':'';
  var lim=busyLimit(r.setters);
  if(r.busy>lim)fh+='<div class="flag bad">Setters would be '+Math.round(r.busy*100)+'% busy. Fast answers only hold near '+Math.round(lim*100)+'% for '+r.setters+' setter(s) (estimate). Leads will wait.</div>';
  else fh+='<div class="flag ok">Setters about '+Math.round(r.busy*100)+'% busy (limit about '+Math.round(lim*100)+'% for '+r.setters+' setter(s), estimate).</div>';
