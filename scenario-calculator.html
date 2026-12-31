@@ -128,10 +128,10 @@ small{color:#666}
 </div>
 <script>
 var F=[
- {k:'tap',n:'Tap % (of all leads)',vals:[50,60,70],st:'Not measured. 50 / 60 / 70 are test values.'},
- {k:'stay',n:'Stay past 15 seconds % (did not hang up)',vals:[70,80,90],st:'Not measured. Staying past 15 seconds counts as not hanging up. Values are assumptions.'},
+ {k:'tap',n:'Tap % (of all leads)',vals:[50,60,100],st:'Not measured. 50 / 60 / 100 are test values.'},
+ {k:'stay',n:'Stay past 15 seconds % (did not hang up)',vals:[70,80,100],st:'Not measured. Staying past 15 seconds counts as not hanging up. Values are assumptions.'},
  {k:'qual',n:'Qualified % (of those who stay)',vals:[50,70,90],st:'Not measured. Urgent home-service leads should run high. assumptions.'},
- {k:'book',n:'Booking rate % (of the qualified)',vals:[20,30,40],st:'30% is average, 20% below average, 40% above average. Of the qualified.'}
+ {k:'book',n:'Booking rate % (of the qualified)',vals:[20,30,40,50],st:'30% is average, 20% below average, 40% above average. Of the qualified.'}
 ];
 var pos={tap:1,stay:1,qual:1,book:1};
 var saved=[];
@@ -142,9 +142,9 @@ function build(){
  F.forEach(function(f){
   h+='<div class="f"><div class="fh"><b>'+f.n+'</b><span class="cur" id="cur_'+f.k+'"></span></div>'
   +'<div class="st">'+f.st+'</div>'
-  +'<input type="range" min="0" max="2" step="1" value="1" id="s_'+f.k+'" oninput="mv(\''+f.k+'\',this.value)">'
-  +'<div class="stops">';
-  ['Low','Medium','High'].forEach(function(nm,i){
+  +'<input type="range" min="0" max="'+(f.vals.length-1)+'" step="1" value="1" id="s_'+f.k+'" oninput="mv(\''+f.k+'\',this.value)">'
+  +'<div class="stops" style="grid-template-columns:repeat('+f.vals.length+',1fr)">';
+  ['Low','Medium','High','Highest'].slice(0,f.vals.length).forEach(function(nm,i){
    h+='<div id="c_'+f.k+'_'+i+'"><label>'+nm+' %</label><input type="number" id="v_'+f.k+'_'+i+'" value="'+f.vals[i]+'" oninput="calc()"></div>';
   });
   h+='</div></div>';
@@ -193,7 +193,7 @@ function funnel(p,r){
 function calc(){
  F.forEach(function(f){
   $('cur_'+f.k).textContent=pct(f.k)+'%';
-  for(var i=0;i<3;i++)$('c_'+f.k+'_'+i).className=(pos[f.k]===i?'on':'');
+  for(var i=0;i<f.vals.length;i++)$('c_'+f.k+'_'+i).className=(pos[f.k]===i?'on':'');
  });
  var p=cur(),r=run(p);
  $('left').textContent=$$(r.left);
@@ -214,11 +214,11 @@ function calc(){
  var best=null;
  F.forEach(function(f){
   var a=Object.assign({},p),b=Object.assign({},p);
-  a[f.k]=parseFloat($('v_'+f.k+'_0').value)||0;b[f.k]=parseFloat($('v_'+f.k+'_2').value)||0;
+  a[f.k]=parseFloat($('v_'+f.k+'_0').value)||0;b[f.k]=parseFloat($('v_'+f.k+'_'+(f.vals.length-1)).value)||0;
   var sw=Math.abs(run(b).left-run(a).left);
   if(!best||sw>best.sw)best={n:f.n.replace(/ \(.*\)/,''),sw:sw};
  });
- $('sweep').innerHTML='<b>'+best.n+'</b> moves what is left for TapLive the most: '+$$(best.sw)+' a month from Low to High.';
+ $('sweep').innerHTML='<b>'+best.n+'</b> moves what is left for TapLive the most: '+$$(best.sw)+' a month from its lowest to its highest setting.';
 }
 function saveScn(){
  var p=cur(),r=run(p);
