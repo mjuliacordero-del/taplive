@@ -37,6 +37,8 @@ td.n,th.n{text-align:right}
 .ok{background:var(--t);border-color:var(--g)}.bad{background:var(--tr);border-color:var(--r)}.warn{background:var(--ta);border-color:var(--a)}
 .tag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;margin-left:6px}
 .D{background:var(--t);color:var(--g)}.G{background:var(--ta);color:var(--a)}.U{background:var(--tr);color:var(--r)}
+.setter{border:2px solid var(--ink)}.setter .flag:first-child{margin-top:0}
+.sec{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 small{color:#666}
 </style></head><body><div class="wrap">
 
@@ -82,14 +84,15 @@ small{color:#666}
 </div>
 
 <div>
- <div class="big w"><div class="l">1) Paid to an "average" setter a month</div><div class="v" id="per">-</div><div class="s" id="perS"></div></div>
- <div class="big"><div class="l">2) Left for TapLive a month</div><div class="v" id="left">-</div><div class="s" id="leftS"></div></div>
- <div class="card" style="margin-top:14px">
+ <div class="card">
   <h2>The funnel</h2>
   <div id="funnel"></div>
  </div>
+ <div class="big w"><div class="l">1) Paid to an "average" setter a month</div><div class="v" id="per">-</div><div class="s" id="perS"></div></div>
+ <div class="big"><div class="l">2) Left for TapLive a month</div><div class="v" id="left">-</div><div class="s" id="leftS"></div></div>
+ <div class="card setter">
  <div id="flags"></div>
- <div class="card" style="margin-top:14px">
+ <div class="sec">
   <h2>What an average setter should earn</h2>
   <p style="margin:0 0 6px;font-size:14px">Average pay for gig-economy work, used as the line to compare setter pay against (160 paid hours a month):</p>
   <table><tr><th>Where</th><th class="n">An hour</th><th class="n">A month</th></tr>
@@ -97,12 +100,13 @@ small{color:#666}
   <tr><td>LATAM</td><td class="n">$15.63</td><td class="n">$2,500</td></tr></table>
   <p style="margin:6px 0 0;font-size:13px;color:#555">Other regions would have their own average. Below it, setters earn less than the market pays for similar work.</p>
  </div>
- <div class="card">
+ <div class="sec">
   <h2>Why setters must be busy, but not too busy</h2>
   <p style="margin:0 0 6px;font-size:14px"><b>Too idle:</b> we pay setters for time with no leads, so the cost of each booked meeting rises and the money left for TapLive falls.</p>
   <p style="margin:0 0 6px;font-size:14px"><b>Too busy:</b> a lead who taps has to wait, and the promise is a live person within seconds. Waits grow fast once people are near full. Setters also burn out.</p>
   <p style="margin:0 0 6px;font-size:14px"><b>Small teams need more slack.</b> With one setter, a single long call makes everyone behind it wait. With more setters sharing the leads, each can be busier and leads still get answered fast.</p>
   <p style="margin:0;font-size:13px;color:#555">Busy limits used here (an estimate from standard queueing math): 1 setter about 20%, 3 about 48%, 5 about 58%, 10 about 70%, 20 about 79%. Call centers usually aim for 75 to 85% and treat 85% as the ceiling.</p>
+ </div>
  </div>
  <button class="p" style="margin-bottom:16px" onclick="saveScn()">Save this scenario to compare</button>
 </div>
