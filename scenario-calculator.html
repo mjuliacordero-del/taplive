@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>TapLive scenario calculator (appointment setters)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#17191C;--bg:#F7F7F4;--g:#087853;--t:#E7F5EE;--a:#B45309;--ta:#FEF3E2;--r:#B42318;--tr:#FDECEA;--line:#d9d9d2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:1.4}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}
+.sub{color:#555;margin:0 0 14px}
+.note{background:var(--ta);border-left:6px solid var(--a);padding:10px 14px;margin:0 0 18px;font-size:14px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.f{margin:0 0 18px}
+.fh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fh b{font-size:15px}.cur{font-size:22px;font-weight:700;color:var(--g)}
+.st{font-size:12px;color:#666;margin:0 0 4px}
+input[type=range]{width:100%;accent-color:var(--g);margin:2px 0}
+.stops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px}
+.stops label{font-size:12px;color:#555;display:block}
+.stops input{width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:4px;font:inherit}
+.stops .on input{border-color:var(--g);background:var(--t)}
+.row{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin:0 0 8px}
+.row input,select{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff}
+button{font:inherit;padding:6px 12px;border:1px solid var(--g);background:#fff;color:var(--g);border-radius:6px;cursor:pointer}
+button.p{background:var(--g);color:#fff}
+.big{background:var(--g);color:#fff;border-radius:8px;padding:14px 18px;margin-bottom:12px}
+.big .l{font-size:13px;opacity:.9}.big .v{font-size:32px;font-weight:700}.big .s{font-size:13px;opacity:.9}
+.big.w{background:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;background:var(--ink);color:#fff;padding:6px 8px;font-weight:600}
+td{padding:6px 8px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right}
+.neg{color:var(--r);font-weight:600}.pos{color:var(--g);font-weight:600}
+.flag{padding:8px 12px;margin:8px 0 0;font-size:13px;border-left:5px solid}
+.ok{background:var(--t);border-color:var(--g)}.bad{background:var(--tr);border-color:var(--r)}.warn{background:var(--ta);border-color:var(--a)}
+.tag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;margin-left:6px}
+.D{background:var(--t);color:var(--g)}.G{background:var(--ta);color:var(--a)}.U{background:var(--tr);color:var(--r)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+small{color:#666}
+</style></head><body><div class="wrap">
+
+<h1>TapLive scenario calculator</h1>
+<p class="sub">Move the four funnel sliders from Low to Medium to High. See what is left for LMD (TapLive) and what an average setter earns.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 10px">
+ <div style="background:var(--t);border:2px solid var(--g);border-radius:8px;padding:12px 16px">
+  <div style="font-weight:700;color:var(--g);font-size:13px">THIS PAGE IS FOR</div>
+  <div style="font-size:19px;font-weight:700;margin:2px 0 4px">Appointment setter</div>
+  <div style="font-size:14px">Sets a meeting with someone who has an urgent need (home services: something broken). Urgency makes them likely qualified.</div>
+ </div>
+ <div style="background:#fff;border:2px dashed #aaa;border-radius:8px;padding:12px 16px;color:#555">
+  <div style="font-weight:700;font-size:13px">NOT THIS PAGE</div>
+  <div style="font-size:19px;font-weight:700;margin:2px 0 4px">Table setter</div>
+  <div style="font-size:14px">Sets the table for a sale. Probably a different model.</div>
+ </div>
+</div>
+
+<div class="btns">
+ <button onclick="setAll(0)">All Low</button><button onclick="setAll(1)">All Medium</button><button onclick="setAll(2)">All High</button>
+</div>
+
+<div class="grid">
+<div>
+ <div class="card">
+  <h2>The 4 funnel factors</h2>
+  <div id="factors"></div>
+ </div>
+ <div class="card">
+  <h2>Pricing and pay (change to test)</h2>
+  <div class="row"><span>Pricing (just a starting point, every number below can be edited)</span>
+   <select id="preset" onchange="applyPreset()">
+    <option value="decided">50QBM: $497 + $50 per QBM; setter $25 per QBM </option>
+    <option value="abe">25QBM: $497 + $25 per QBM; setter $400 + $10 per QBM (Abe's proposal)</option>
+   </select></div>
+  <div class="row"><span>Client fee a month ($)</span><input type="number" id="fee" value="497"></div>
+  <div class="row"><span>Client pays per QBM ($)</span><input type="number" id="qp" value="50"></div>
+  <div class="row"><span>Setter base a month ($)</span><input type="number" id="base" value="0"></div>
+  <div class="row"><span>Setter gets per QBM ($)</span><input type="number" id="sp" value="25"></div>
+  <div class="row"><span>Leads a month (all clients)</span><select id="leadsel" onchange="setLeads()"><option value="100">100 leads</option><option value="1000" selected>1,000 leads</option><option value="10000">10,000 leads</option><option value="custom">Custom</option></select></div>
+  <div class="row"><span>Leads (type to override)</span><input type="number" id="leads" value="1000"></div>
+  <div class="row"><span>Clients paying the monthly fee</span><input type="number" id="clients" value="1"></div>
+  <div class="row"><span>Setters on the team</span><input type="number" id="setters" value="1"></div>
+  <div class="row"><span>Average call, minutes (talk)</span><input type="number" step="0.1" id="call" value="2"></div>
+  <div class="row"><span>Wrap-up, minutes</span><input type="number" step="0.1" id="wrap" value="0.5"></div>
+  <div class="row"><span>Paid hours a month per setter</span><input type="number" id="hours" value="160"></div>
+ </div>
+</div>
+
+<div>
+ <div class="big"><div class="l">1) Left for TapLive (LMD) a month</div><div class="v" id="left">-</div><div class="s" id="leftS"></div></div>
+ <div class="big w"><div class="l">2) Paid to an average setter a month</div><div class="v" id="per">-</div><div class="s" id="perS"></div></div>
+ <div id="flags"></div>
+ <div class="card" style="margin-top:14px">
+  <h2>What an average setter should earn</h2>
+  <p style="margin:0 0 6px;font-size:14px">Average pay for gig-economy work, used as the line to compare setter pay against (160 paid hours a month):</p>
+  <table><tr><th>Where</th><th class="n">An hour</th><th class="n">A month</th></tr>
+  <tr><td>US</td><td class="n">$23</td><td class="n">$3,680</td></tr>
+  <tr><td>LATAM</td><td class="n">$15.63</td><td class="n">$2,500</td></tr></table>
+  <p style="margin:6px 0 0;font-size:13px;color:#555">Other regions would have their own average. Below it, setters earn less than the market pays for similar work.</p>
+ </div>
+ <div class="card">
+  <h2>Why setters must be busy, but not too busy</h2>
+  <p style="margin:0 0 6px;font-size:14px"><b>Too idle:</b> we pay setters for time with no leads, so the cost of each booked meeting rises and the money left for TapLive falls.</p>
+  <p style="margin:0 0 6px;font-size:14px"><b>Too busy:</b> a lead who taps has to wait, and the promise is a live person within seconds. Waits grow fast once people are near full. Setters also burn out.</p>
+  <p style="margin:0 0 6px;font-size:14px"><b>Small teams need more slack.</b> With one setter, a single long call makes everyone behind it wait. With more setters sharing the leads, each can be busier and leads still get answered fast.</p>
+  <p style="margin:0;font-size:13px;color:#555">Busy limits used here (an estimate from standard queueing math): 1 setter about 20%, 3 about 48%, 5 about 58%, 10 about 70%, 20 about 79%. Call centers usually aim for 75 to 85% and treat 85% as the ceiling.</p>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h2>The funnel</h2>
+  <div id="funnel"></div>
+ </div>
+ <div class="card">
+  <h2>The money</h2>
+  <table id="money"></table>
+ </div>
+ <button class="p" onclick="saveScn()">Save this scenario to compare</button>
+</div>
+</div>
+
+<div class="card">
+ <h2>Which factor moves the answer most?</h2>
+ <div id="sweep" style="font-size:18px"></div>
+ </div>
+
+<div class="card">
+ <h2>Saved scenarios</h2>
+ <table id="saved"></table>
+ <div style="margin-top:8px"><button onclick="clearScn()">Clear saved</button></div>
+</div>
+
+</div>
+<script>
+var F=[
+ {k:'tap',n:'Tap % (of leads who tap)',vals:[50,60,70],st:'Not measured. 50 / 60 / 70 are test values.'},
+ {k:'stay',n:'Stay past 15 seconds % (did not hang up)',vals:[70,80,90],st:'Not measured. Staying past 15 seconds counts as not hanging up. Values are assumptions.'},
+ {k:'qual',n:'Qualified % (of those who stay)',vals:[50,70,90],st:'Not measured. Urgent home-service leads should run high. assumptions.'},
+ {k:'book',n:'Booking rate % (of the qualified)',vals:[20,30,40],st:'30% is average, 20% below average, 40% above average. Of the qualified.'}
+];
+var pos={tap:1,stay:1,qual:1,book:1};
+var saved=[];
+var $=function(i){return document.getElementById(i)};
+function pct(k){var f=F.find(function(x){return x.k===k});return parseFloat($('v_'+k+'_'+pos[k]).value)||0}
+function build(){
+ var h='';
+ F.forEach(function(f){
+  h+='<div class="f"><div class="fh"><b>'+f.n+'</b><span class="cur" id="cur_'+f.k+'"></span></div>'
+  +'<div class="st">'+f.st+'</div>'
+  +'<input type="range" min="0" max="2" step="1" value="1" id="s_'+f.k+'" oninput="mv(\''+f.k+'\',this.value)">'
+  +'<div class="stops">';
+  ['Low','Medium','High'].forEach(function(nm,i){
+   h+='<div id="c_'+f.k+'_'+i+'"><label>'+nm+' %</label><input type="number" id="v_'+f.k+'_'+i+'" value="'+f.vals[i]+'" oninput="calc()"></div>';
+  });
+  h+='</div></div>';
+ });
+ $('factors').innerHTML=h;
+}
+function mv(k,v){pos[k]=parseInt(v);calc()}
+function setAll(i){F.forEach(function(f){pos[f.k]=i;$('s_'+f.k).value=i});calc()}
+function setLeads(){
+ var v=$('leadsel').value;if(v==='custom')return;
+ $('leads').value=v;
+ $('clients').value=(v==='10000'?5:1);$('setters').value=(v==='10000'?5:1);
+ calc();
+}
+function busyLimit(n){var t=[[1,.20],[2,.38],[3,.48],[5,.58],[10,.70],[20,.79]];if(n<=1)return .20;for(var i=1;i<t.length;i++){if(n<=t[i][0]){var a=t[i-1],b=t[i];return a[1]+(b[1]-a[1])*(n-a[0])/(b[0]-a[0])}}return .79}
+function applyPreset(){
+ var p=$('preset').value;
+ if(p==='decided'){$('fee').value=497;$('qp').value=50;$('base').value=0;$('sp').value=25}
+ else{$('fee').value=497;$('qp').value=25;$('base').value=400;$('sp').value=10}
+ calc();
+}
+function n(id){return parseFloat($(id).value)||0}
+function run(p){
+ var leads=n('leads'),clients=n('clients'),setters=Math.max(1,n('setters'));
+ var taps=leads*p.tap/100, stay=taps*p.stay/100, qual=stay*p.qual/100, qbm=qual*p.book/100;
+ var rev=clients*n('fee')+qbm*n('qp');
+ var pay=setters*n('base')+qbm*n('sp');
+ var mins=stay*(n('call')+n('wrap'));
+ var cap=setters*n('hours')*60;
+ return {taps:taps,stay:stay,qual:qual,qbm:qbm,feeRev:clients*n('fee'),qbmRev:qbm*n('qp'),rev:rev,pay:pay,left:rev-pay,per:pay/setters,busy:cap?mins/cap:0,setters:setters,mins:mins};
+}
+function cur(){var p={};F.forEach(function(f){p[f.k]=pct(f.k)});return p}
+function $$(x){var s=Math.round(Math.abs(x)).toLocaleString('en-US');return (x<0?'-$':'$')+s}
+function N(x){return Math.round(x).toLocaleString('en-US')}
+function row(a,b,cls){return '<tr><td>'+a+'</td><td class="n '+(cls||'')+'">'+b+'</td></tr>'}
+function funnel(p,r){
+ var L=Math.max(1,n('leads'));
+ var steps=[['Leads',L,null,'#17191C'],['Tapped',r.taps,p.tap+'% of leads','#0b6b4c'],['Stayed past 15 seconds',r.stay,p.stay+'% of those who tapped','#087853'],['Qualified',r.qual,p.qual+'% of those who stayed','#2a9a70'],['Booked (QBM)',r.qbm,p.book+'% of the qualified','#55b890']];
+ var h='';
+ steps.forEach(function(x,i){
+  var w=Math.max(3,x[1]/L*100);
+  h+='<div style="display:flex;justify-content:center;margin:0 0 2px"><div style="width:'+w+'%;min-width:150px;background:'+x[3]+';color:#fff;text-align:center;padding:7px 4px;border-radius:4px"><div style="font-size:12px;opacity:.92">'+x[0]+'</div><div style="font-size:19px;font-weight:700">'+(x[1]<10?x[1].toFixed(1):N(x[1]))+'</div></div></div>';
+  if(i<steps.length-1)h+='<div style="text-align:center;font-size:12px;color:#444;margin:1px 0 3px">&#9660; '+steps[i+1][2]+'</div>';
+ });
+ h+='<div style="text-align:center;font-size:12px;color:#555;margin-top:8px">Bar width = share of all leads. Each % is of the step directly above it.<br>Booked per 1,000 leads: '+N(r.qbm/L*1000)+'. All together: '+(r.qbm/L*100).toFixed(1)+'% of leads become a booked meeting.</div>';
+ return h;
+}
+function calc(){
+ F.forEach(function(f){
+  $('cur_'+f.k).textContent=pct(f.k)+'%';
+  for(var i=0;i<3;i++)$('c_'+f.k+'_'+i).className=(pos[f.k]===i?'on':'');
+ });
+ var p=cur(),r=run(p);
+ $('left').textContent=$$(r.left);
+ $('leftS').textContent='Client pays '+$$(r.rev)+', setters get '+$$(r.pay)+(r.rev?' ('+Math.round(r.left/r.rev*100)+'% left)':'');
+ $('per').textContent=$$(r.per);
+ var fl=3680,la=2500;
+ $('perS').textContent=r.setters+' setters share '+N(r.qbm)+' QBMs. US floor $3,680; LATAM floor $2,500.';
+ var fh='';
+ if(r.per<la)fh+='<div class="flag bad">Average setter earns less than the LATAM floor ($2,500). Setters carry the slow-month risk.</div>';
+ else if(r.per<fl)fh+='<div class="flag warn">Above the LATAM floor, below the US floor ($3,680).</div>';
+ else fh+='<div class="flag ok">Average setter is at or above the US floor ($3,680).</div>';
+ if(r.left<0)fh+='<div class="flag bad">TapLive loses money here. Every model should leave TapLive a profit.</div>';
+ var lim=busyLimit(r.setters);
+ if(r.busy>lim)fh+='<div class="flag bad">Setters would be '+Math.round(r.busy*100)+'% busy. Fast answers only hold near '+Math.round(lim*100)+'% for '+r.setters+' setter(s) (Claude estimate). Leads will wait.</div>';
+ else fh+='<div class="flag ok">Setters about '+Math.round(r.busy*100)+'% busy (limit about '+Math.round(lim*100)+'% for '+r.setters+' setter(s), Claude estimate).</div>';
+ $('flags').innerHTML=fh;
+ $('funnel').innerHTML=funnel(p,r);
+ $('money').innerHTML='<tr><th>Item</th><th class="n">A month</th></tr>'
+  +row('Client monthly fees',$$(r.feeRev))+row('Client QBM charges',$$(r.qbmRev))+row('Total client pays',$$(r.rev))
+  +row('Setter pay, all',$$(r.pay))+row('Left for TapLive (LMD)',$$(r.left),r.left<0?'neg':'pos')
+  +row('Setter pay, average each',$$(r.per))+row('Left per QBM',r.qbm?$$(r.left/r.qbm):'-');
+ var best=null;
+ F.forEach(function(f){
+  var a=Object.assign({},p),b=Object.assign({},p);
+  a[f.k]=parseFloat($('v_'+f.k+'_0').value)||0;b[f.k]=parseFloat($('v_'+f.k+'_2').value)||0;
+  var sw=Math.abs(run(b).left-run(a).left);
+  if(!best||sw>best.sw)best={n:f.n.replace(/ \(.*\)/,''),sw:sw};
+ });
+ $('sweep').innerHTML='<b>'+best.n+'</b> moves what is left for TapLive the most: '+$$(best.sw)+' a month from Low to High.';
+}
+function saveScn(){
+ var p=cur(),r=run(p);
+ saved.push({p:p,r:r,m:$('preset').options[$('preset').selectedIndex].text.split(':')[0]});
+ drawSaved();
+}
+function clearScn(){saved=[];drawSaved()}
+function drawSaved(){
+ if(!saved.length){$('saved').innerHTML='<tr><td>Nothing saved yet. Set the sliders, then press Save.</td></tr>';return}
+ var h='<tr><th>#</th><th>Pricing</th><th class="n">Tap</th><th class="n">Stay</th><th class="n">Qual</th><th class="n">Book</th><th class="n">QBMs</th><th class="n">Left for LMD</th><th class="n">Avg setter</th><th class="n">Busy</th></tr>';
+ saved.forEach(function(s,i){
+  h+='<tr><td>'+(i+1)+'</td><td>'+s.m+'</td><td class="n">'+s.p.tap+'%</td><td class="n">'+s.p.stay+'%</td><td class="n">'+s.p.qual+'%</td><td class="n">'+s.p.book+'%</td><td class="n">'+N(s.r.qbm)+'</td><td class="n '+(s.r.left<0?'neg':'pos')+'">'+$$(s.r.left)+'</td><td class="n">'+$$(s.r.per)+'</td><td class="n">'+Math.round(s.r.busy*100)+'%</td></tr>';
+ });
+ $('saved').innerHTML=h;
+}
+$('leads').addEventListener('input',function(){$('leadsel').value='custom'});
+['fee','qp','base','sp','leads','clients','setters','call','wrap','hours'].forEach(function(i){$(i).addEventListener('input',calc)});
+build();calc();drawSaved();
+</script></body></html>
