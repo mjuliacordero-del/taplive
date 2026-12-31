@@ -203,17 +203,17 @@ function calc(){
 }
 function saveScn(){
  var p=cur(),r=run(p);
- saved.push({p:p,r:r,leads:n('leads'),m:'$'+n('fee')+' + $'+n('qp')+'/QBM; setter $'+n('base')+' + $'+n('sp')+'/QBM'});
+ saved.push({p:p,r:r,leads:n('leads'),m:'Pricing: $'+n('fee')+' + $'+n('qp')+'/QBM<br>Pay: Floor: $'+n('base')+' + $'+n('sp')+'/QBM'});
  drawSaved();
 }
 function clearScn(){saved=[];drawSaved()}
-function split(r){if(!(r.rev>0))return '-';var sp=r.pay/r.rev*100,d=sp-20;return '<b>'+sp.toFixed(1)+'% / '+(100-sp).toFixed(1)+'%</b><br><small>'+(Math.abs(d)<0.5?'On target':'Setters '+Math.abs(d).toFixed(1)+' points '+(d>0?'above':'below'))+'</small>'}
+function split(r){if(!(r.rev>0))return '-';var sp=r.pay/r.rev*100;return '<b>'+sp.toFixed(1)+'% / '+(100-sp).toFixed(1)+'%</b>'}
 function drawSaved(){
  if(!saved.length){$('saved').innerHTML='<tr><td>Nothing saved yet. Set the sliders, then press Save.</td></tr>';return}
  var c=function(x,k){return '<td class="n '+(k||'')+'">'+x+'</td>'},H=function(x){return '<th class="n">'+x+'</th>'};
- var h='<tr><th>#</th>'+['Leads a month','Tap','Stay','Qualified','Booked','QBMs','TapLive revenue','Average setter','Busy','Target check<br>setters / TapLive'].map(H).join('')+'<th>Pricing</th></tr>';
+ var h='<tr><th>#</th>'+['Leads a month','Tap','Stay','Qualified','Booked','QBMs','TapLive revenue','Average setter','Busy','Target check<br>setters / TapLive'].map(H).join('')+'<th>Pricing and pay</th></tr>';
  saved.forEach(function(s,i){
-  h+='<tr><td>'+(i+1)+'</td>'+c('<b>'+N(s.leads)+'</b>')+c(s.p.tap+'%')+c(s.p.stay+'%')+c(s.p.qual+'%')+c(s.p.book+'%')+c(N(s.r.qbm))+c($$(s.r.left),s.r.left<0?'neg':'pos')+c($$(s.r.per))+c(Math.round(s.r.busy*100)+'%')+c(split(s.r))+'<td><small>'+s.m+'</small></td></tr>';
+  h+='<tr><td>'+(i+1)+'</td>'+c('<b>'+N(s.leads)+'</b>')+c(s.p.tap+'%')+c(s.p.stay+'%')+c(s.p.qual+'%')+c(s.p.book+'%')+c(N(s.r.qbm))+c($$(s.r.left),s.r.left<0?'neg':'pos')+c($$(s.r.per))+c(Math.round(s.r.busy*100)+'%')+c(split(s.r))+'<td style="white-space:nowrap;font-size:13px">'+s.m+'</td></tr>';
  });
  $('saved').innerHTML=h;
 }
