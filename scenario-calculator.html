@@ -75,8 +75,7 @@ small{color:#666}
   <div class="row"><span>Leads a month (all clients)</span><input type="number" id="leads" value="1000"></div>
   <div class="row"><span>Clients paying the monthly fee</span><input type="number" id="clients" value="1"></div>
   <div class="row"><span>Setters needed (calculated from leads)*</span><input type="number" id="setters" value="1" readonly style="background:#eee"></div>
-  <div class="row"><span>Average call, minutes (talk)</span><input type="number" step="0.1" id="call" value="2"></div>
-  <div class="row"><span>Wrap-up, minutes</span><input type="number" step="0.1" id="wrap" value="0.5"></div>
+  <div class="row"><span>Average call, minutes (includes wrap-up)</span><input type="number" step="0.1" id="call" value="2"></div>
   <input type="hidden" id="hours" value="173">
  </div>
 </div>
@@ -181,7 +180,7 @@ function n(id){return parseFloat($(id).value)||0}
 function run(p){
  var leads=n('leads'),clients=n('clients');
  var taps=leads*p.tap/100, stay=taps*p.stay/100, qual=stay*p.qual/100, qbm=qual*p.book/100;
- var mins=stay*(n('call')+n('wrap'));
+ var mins=stay*n('call');
  var per1=n('hours')*60,setters=needSetters(mins,per1);
  var cap=setters*per1;
  var rev=clients*n('fee')+qbm*n('qp');
@@ -225,7 +224,7 @@ function calc(){
 }
 function saveScn(){
  var p=cur(),r=run(p);
- var v={};['fee','qp','base','sp','leads','clients','call','wrap'].forEach(function(k){v[k]=n(k)});
+ var v={};['fee','qp','base','sp','leads','clients','call'].forEach(function(k){v[k]=n(k)});
  saved.push({p:p,r:r,v:v});
  drawSaved();
 }
@@ -250,8 +249,7 @@ function drawSaved(){
   ['Leads a month (all clients)',function(s){return N(s.v.leads)}],
   ['Clients paying the monthly fee',function(s){return N(s.v.clients)}],
   ['Setters needed',function(s){return N(s.r.setters)}],
-  ['Average call, minutes (talk)',function(s){return s.v.call}],
-  ['Wrap-up, minutes',function(s){return s.v.wrap}],
+  ['Average call, minutes (includes wrap-up)',function(s){return s.v.call}],
   ['Results'],
   ['Client pays, total a month',function(s){return $$(s.r.rev)}],
   ['Setters get, total a month',function(s){return $$(s.r.pay)}],
@@ -267,6 +265,6 @@ function drawSaved(){
  });
  $('saved').innerHTML=h;
 }
-['fee','qp','base','sp','leads','clients','call','wrap','hours'].forEach(function(i){$(i).addEventListener('input',calc)});
+['fee','qp','base','sp','leads','clients','call','hours'].forEach(function(i){$(i).addEventListener('input',calc)});
 build();calc();drawSaved();
 </script></body></html>
