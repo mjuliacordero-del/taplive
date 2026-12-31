@@ -86,17 +86,16 @@ small{color:#666}
   <h2>The funnel</h2>
   <div id="funnel"></div>
  </div>
- <div class="big"><div class="l">TapLive revenue a month</div><div class="v" id="left">-</div><div class="s" id="leftS"></div></div>
+ <div class="big"><div class="l">TapLive Gross Profit a month</div><div class="v" id="left">-</div><div class="s" id="leftS"></div></div>
  <div id="loss"></div>
  <div class="card target">
-  <h2>Target check: 20% setters / 80% TapLive</h2>
-  <div style="display:flex;height:60px;border-radius:4px;overflow:hidden;margin:6px 0 8px;font-weight:700;color:#fff;font-size:14px"><div id="tsBar" style="background:#b45309;display:flex;align-items:center;justify-content:center;min-width:0"></div><div id="tlBar" style="background:#0a8a5f;display:flex;align-items:center;justify-content:center;min-width:0"></div></div>
-  <div id="tsTxt" style="font-size:15px"></div>
- </div>
+  <h2>Target check: 20% setters / 80% TapLive Gross Profit</h2>
+  <div style="display:flex;height:60px;border-radius:4px;overflow:hidden;margin:6px 0 0;font-weight:700;color:#fff;font-size:14px"><div id="tsBar" style="background:#b45309;display:flex;align-items:center;justify-content:center;min-width:0"></div><div id="tlBar" style="background:#0a8a5f;display:flex;align-items:center;justify-content:center;min-width:0"></div></div>
+  </div>
  <div class="card setter">
  <div class="sec">
   <h2>Why setters must be busy, but not too busy</h2>
-  <p style="margin:0 0 6px;font-size:14px"><b>Too idle:</b> we pay setters for time with no leads, so the cost of each booked meeting rises and TapLive revenue falls.</p>
+  <p style="margin:0 0 6px;font-size:14px"><b>Too idle:</b> we pay setters for time with no leads, so the cost of each booked meeting rises and TapLive Gross Profit falls.</p>
   <p style="margin:0 0 6px;font-size:14px"><b>Too busy:</b> a lead who taps has to wait, and the promise is a live person within seconds. Waits grow fast once people are near full. Setters also burn out.</p>
   <p style="margin:0 0 6px;font-size:14px"><b>Small teams need more slack.</b> With one setter, a single long call makes everyone behind it wait. With more setters sharing the leads, each can be busier and leads still get answered fast.</p>
   <p style="margin:0;font-size:13px;color:#555">Busy limits used here (an estimate from standard queueing math): 1 setter about 20%, 3 about 48%, 5 about 58%, 10 about 70%, 20 about 79%. Call centers usually aim for 75 to 85% and treat 85% as the ceiling.</p>
@@ -111,6 +110,30 @@ small{color:#666}
  <h2>Saved scenarios</h2>
  <div style="overflow-x:auto"><table id="saved"></table></div>
  <div style="margin-top:8px"><button onclick="clearScn()">Clear saved</button></div>
+</div>
+
+<div class="card" id="benchmarks">
+ <h2>Healthy service business: percent of revenue</h2>
+ <table style="max-width:420px"><tr><td>Marketing</td><td class="n"><b>5% to 9%</b></td></tr>
+ <tr><td>People</td><td class="n"><b>25% to 55%</b></td></tr>
+ <tr><td>Overhead</td><td class="n"><b>12% to 18%</b></td></tr>
+ <tr><td>Net profit</td><td class="n"><b>10% to 20%</b></td></tr></table>
+ <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--g);font-weight:600">See the 11 sources</summary>
+ <div style="overflow-x:auto;margin-top:10px"><table><tr><th>#</th><th>Source</th><th>What it says</th></tr>
+<tr><td>1</td><td><a href="https://web.archive.org/web/2013/http://www.sba.gov/community/blogs/how-set-marketing-budget-fits-your-business-goals-and-provides-high-return-investmen" target="_blank" rel="noopener" style="color:var(--g)">SBA (US government), 2012</a></td><td>Marketing 7 to 8%, if profit is 10 to 12%</td></tr>
+<tr><td>2</td><td><a href="https://www.census.gov/data/tables/2022/econ/susb/2022-susb-annual.html" target="_blank" rel="noopener" style="color:var(--g)">US Census Bureau, 2022</a></td><td>Payroll 19.5% overall; call centers 30% (under 500 people) and 25% (under 20 people)</td></tr>
+<tr><td>3</td><td><a href="https://cmosurvey.org/wp-content/uploads/2026/03/The_CMO_Survey-Topline_Report-2026.pdf" target="_blank" rel="noopener" style="color:var(--g)">The CMO Survey, 2026</a></td><td>Marketing 9% average, 5% median</td></tr>
+<tr><td>4</td><td><a href="https://www.marketingdive.com/news/ai-remains-a-top-priority-for-cmos-but-spending-lags/819806/" target="_blank" rel="noopener" style="color:var(--g)">Gartner, 2026</a></td><td>Marketing 7.8%, mostly companies over $1 billion</td></tr>
+<tr><td>5</td><td><a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html" target="_blank" rel="noopener" style="color:var(--g)">NYU Stern, Aswath Damodaran, 2026</a></td><td>Business services: overhead 18%, profit 7%. All US public companies: profit 9.7%</td></tr>
+<tr><td>6</td><td><a href="https://www.adp.com/resources/articles-and-insights/articles/p/payroll-budget.aspx" target="_blank" rel="noopener" style="color:var(--g)">ADP</a></td><td>Payroll 7.5 to 30%*</td></tr>
+<tr><td>7</td><td><a href="https://relayfi.com/blog/profit-first-percentages" target="_blank" rel="noopener" style="color:var(--g)">Mike Michalowicz, <i>Profit First</i></a></td><td>Profit 5% when small, 20% at $1M to $5M*</td></tr>
+<tr><td>8</td><td><a href="https://www.nateliason.com/notes/simple-numbers-straight-talk-big-profits" target="_blank" rel="noopener" style="color:var(--g)">Greg Crabtree, <i>Simple Numbers</i></a></td><td>Profit 10% is good, 15% is great; marketing 2 to 5%*</td></tr>
+<tr><td>9</td><td><a href="https://www.parakeeto.com/blog/critical-agency-metrics-for-scale-and-profit-with-drew-mclellan-episode-50/" target="_blank" rel="noopener" style="color:var(--g)">Drew McLellan, Agency Management Institute</a></td><td>People 55%, overhead 25%, profit 20%</td></tr>
+<tr><td>10</td><td><a href="https://www.linkedin.com/pulse/eight-performance-benchmarks-your-financial-dashboard-david-c-baker" target="_blank" rel="noopener" style="color:var(--g)">David C. Baker, agency adviser</a></td><td>People 45% at most, profit 15 to 30%</td></tr>
+<tr><td>11</td><td><a href="https://www.parakeeto.com/blog/marketing-agency-financial-model/" target="_blank" rel="noopener" style="color:var(--g)">Parakeeto, agency profit advisers</a></td><td>Admin 8 to 12% plus facilities 4 to 6% (our 12 to 18% overhead)</td></tr>
+</table></div>
+ <p style="margin:8px 0 0;font-size:13px;color:#555">Guideposts, not rules. Sources 2 to 6 show what companies actually do; the rest are advice. *Read in a summary or excerpt, not the original.</p>
+ </details>
 </div>
 
 <div class="pair">
@@ -192,8 +215,7 @@ function calc(){
  $('per').textContent=$$(r.per);
  var tot=r.rev,sp=tot>0?r.pay/tot*100:0,tl=100-sp;
  $('tsBar').style.width=Math.max(0,Math.min(100,sp))+'%';$('tlBar').style.width=Math.max(0,Math.min(100,tl))+'%';
- $('tsBar').textContent=sp>=8?(sp>=17?'Setters\n':'')+sp.toFixed(1)+'%':'';$('tlBar').textContent=tl>=8?(tl>=17?'TapLive\n':'')+tl.toFixed(1)+'%':'';
- $('tsTxt').innerHTML='Of every client dollar ('+$$(tot)+'), <b>setters get '+sp.toFixed(1)+'%</b> ('+$$(r.pay)+') and <b>TapLive keeps '+tl.toFixed(1)+'%</b> ('+$$(r.left)+'). Target: 20% / 80%. '+(Math.abs(sp-20)<0.5?'On target.':(sp>20?'Setters are '+(sp-20).toFixed(1)+' points above the 20% target.':'Setters are '+(20-sp).toFixed(1)+' points below the 20% target.'));
+ $('tsBar').textContent=sp>=8?(sp>=17?'Setters\n':'')+sp.toFixed(1)+'%':'';$('tlBar').textContent=tl>=8?(tl>=45?'TapLive Gross Profit\n':'')+tl.toFixed(1)+'%':'';
  var fl=3680,la=2500;$('setters').value=r.setters;
  $('perS').textContent=r.setters+' setters share '+N(r.qbm)+' QBMs. US floor $3,680; LATAM floor $2,500.';
  var fh='';
@@ -236,8 +258,8 @@ function drawSaved(){
   ['Results'],
   ['Client pays, total a month',function(s){return $$(s.r.rev)}],
   ['Setters get, total a month',function(s){return $$(s.r.pay)}],
-  ['TapLive revenue a month',function(s){return '<b class="'+(s.r.left<0?'neg':'pos')+'">'+$$(s.r.left)+'</b>'}],
-  ['Target check: setters / TapLive',function(s){return split(s.r)}],
+  ['TapLive Gross Profit a month',function(s){return '<b class="'+(s.r.left<0?'neg':'pos')+'">'+$$(s.r.left)+'</b>'}],
+  ['Target check: setters / TapLive Gross Profit',function(s){return split(s.r)}],
   ['Paid to an "average" setter a month',function(s){return '<b>'+$$(s.r.per)+'</b>'}],
   ['Setters busy',function(s){return Math.round(s.r.busy*100)+'%'}]
  ];
