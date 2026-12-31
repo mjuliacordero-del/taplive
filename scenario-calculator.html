@@ -40,7 +40,7 @@ td.n,th.n{text-align:right}
 .setter{border:2px solid var(--ink)}.setter .sec:first-child{margin-top:0;padding-top:0;border-top:0}
 .fbox{border:2px solid var(--ink);padding:10px 12px;margin-bottom:12px}.fbox .flag:first-child{margin-top:0}#loss .flag{margin:0 0 12px}
 .sec{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-.target{background:#000;color:#fff;border:0;padding:20px 22px}.target h2{font-size:21px}
+.target{background:#000;color:#fff;border:0;padding:20px 22px}.target h2{font-size:21px}#tsBar,#tlBar{white-space:nowrap}#saved{min-width:900px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:16px}.pair>*{margin:0}.pair .big{display:flex;flex-direction:column;justify-content:center}.pair .big .v{font-size:44px}
 @media(max-width:860px){.pair{grid-template-columns:1fr}}
 small{color:#666}
@@ -109,7 +109,7 @@ small{color:#666}
 
 <div class="card">
  <h2>Saved scenarios</h2>
- <table id="saved"></table>
+ <div style="overflow-x:auto"><table id="saved"></table></div>
  <div style="margin-top:8px"><button onclick="clearScn()">Clear saved</button></div>
 </div>
 
@@ -192,7 +192,7 @@ function calc(){
  $('per').textContent=$$(r.per);
  var tot=r.rev,sp=tot>0?r.pay/tot*100:0,tl=100-sp;
  $('tsBar').style.width=Math.max(0,Math.min(100,sp))+'%';$('tlBar').style.width=Math.max(0,Math.min(100,tl))+'%';
- $('tsBar').textContent=sp>=8?'Setters '+sp.toFixed(1)+'%':'';$('tlBar').textContent=tl>=8?'TapLive '+tl.toFixed(1)+'%':'';
+ $('tsBar').textContent=sp>=8?(sp>=32?'Setters ':'')+sp.toFixed(1)+'%':'';$('tlBar').textContent=tl>=8?(tl>=32?'TapLive ':'')+tl.toFixed(1)+'%':'';
  $('tsTxt').innerHTML='Of every client dollar ('+$$(tot)+'), <b>setters get '+sp.toFixed(1)+'%</b> ('+$$(r.pay)+') and <b>TapLive keeps '+tl.toFixed(1)+'%</b> ('+$$(r.left)+'). Target: 20% / 80%. '+(Math.abs(sp-20)<0.5?'On target.':(sp>20?'Setters are '+(sp-20).toFixed(1)+' points above the 20% target.':'Setters are '+(20-sp).toFixed(1)+' points below the 20% target.'));
  var fl=3680,la=2500;$('setters').value=r.setters;
  $('perS').textContent=r.setters+' setters share '+N(r.qbm)+' QBMs. US floor $3,680; LATAM floor $2,500.';
@@ -203,15 +203,16 @@ function calc(){
 }
 function saveScn(){
  var p=cur(),r=run(p);
- saved.push({p:p,r:r,m:'$'+n('fee')+' + $'+n('qp')+'/QBM; setter $'+n('base')+' + $'+n('sp')+'/QBM'});
+ saved.push({p:p,r:r,leads:n('leads'),m:'$'+n('fee')+' + $'+n('qp')+'/QBM; setter $'+n('base')+' + $'+n('sp')+'/QBM'});
  drawSaved();
 }
 function clearScn(){saved=[];drawSaved()}
+function split(r){if(!(r.rev>0))return '-';var sp=r.pay/r.rev*100,d=sp-20;return '<b>'+sp.toFixed(1)+'% / '+(100-sp).toFixed(1)+'%</b><br><small>'+(Math.abs(d)<0.5?'On target':'Setters '+Math.abs(d).toFixed(1)+' points '+(d>0?'above':'below'))+'</small>'}
 function drawSaved(){
  if(!saved.length){$('saved').innerHTML='<tr><td>Nothing saved yet. Set the sliders, then press Save.</td></tr>';return}
- var h='<tr><th>#</th><th>Pricing</th><th class="n">Tap</th><th class="n">Stay</th><th class="n">Qual</th><th class="n">Book</th><th class="n">QBMs</th><th class="n">TapLive revenue</th><th class="n">Avg setter</th><th class="n">Busy</th></tr>';
+ var h='<tr><th>#</th><th>Pricing</th><th class="n">Leads a month</th><th class="n">Tap</th><th class="n">Stay</th><th class="n">Qual</th><th class="n">Book</th><th class="n">QBMs</th><th class="n">TapLive revenue</th><th class="n">Target check<br>20% setters / 80% TapLive</th><th class="n">Avg setter</th><th class="n">Busy</th></tr>';
  saved.forEach(function(s,i){
-  h+='<tr><td>'+(i+1)+'</td><td>'+s.m+'</td><td class="n">'+s.p.tap+'%</td><td class="n">'+s.p.stay+'%</td><td class="n">'+s.p.qual+'%</td><td class="n">'+s.p.book+'%</td><td class="n">'+N(s.r.qbm)+'</td><td class="n '+(s.r.left<0?'neg':'pos')+'">'+$$(s.r.left)+'</td><td class="n">'+$$(s.r.per)+'</td><td class="n">'+Math.round(s.r.busy*100)+'%</td></tr>';
+  h+='<tr><td>'+(i+1)+'</td><td>'+s.m+'</td><td class="n">'+N(s.leads)+'</td><td class="n">'+s.p.tap+'%</td><td class="n">'+s.p.stay+'%</td><td class="n">'+s.p.qual+'%</td><td class="n">'+s.p.book+'%</td><td class="n">'+N(s.r.qbm)+'</td><td class="n '+(s.r.left<0?'neg':'pos')+'">'+$$(s.r.left)+'</td><td class="n">'+split(s.r)+'</td><td class="n">'+$$(s.r.per)+'</td><td class="n">'+Math.round(s.r.busy*100)+'%</td></tr>';
  });
  $('saved').innerHTML=h;
 }
