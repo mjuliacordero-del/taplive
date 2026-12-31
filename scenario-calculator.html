@@ -40,7 +40,7 @@ td.n,th.n{text-align:right}
 .setter{border:2px solid var(--ink)}.setter .sec:first-child{margin-top:0;padding-top:0;border-top:0}
 .fbox{border:2px solid var(--ink);padding:10px 12px;margin-bottom:12px}.fbox .flag:first-child{margin-top:0}#loss .flag{margin:0 0 12px}
 .sec{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-.target{background:#000;color:#fff;border:0;padding:20px 22px}.target h2{font-size:21px}#tsBar,#tlBar{white-space:pre;text-align:center;line-height:1.35}@media(max-width:860px){#tsBar,#tlBar{font-size:12px}}#saved{min-width:900px}
+.target{background:#000;color:#fff;border:0;padding:20px 22px}.target h2{font-size:21px}#tsBar,#tlBar{white-space:pre;text-align:center;line-height:1.35}@media(max-width:860px){#tsBar,#tlBar{font-size:12px}}#saved{width:auto}#saved .n{min-width:135px;white-space:nowrap}#saved tr>:first-child{position:sticky;left:0;min-width:150px}#saved td:first-child{background:#fff}#saved .grp td,#saved .grp td:first-child{background:var(--t);color:var(--g);font-weight:700}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:16px}.pair>*{margin:0}.pair .big{display:flex;flex-direction:column;justify-content:center}.pair .big .v{font-size:44px}
 @media(max-width:860px){.pair{grid-template-columns:1fr}}
 small{color:#666}
@@ -203,17 +203,48 @@ function calc(){
 }
 function saveScn(){
  var p=cur(),r=run(p);
- saved.push({p:p,r:r,leads:n('leads'),m:'Pricing: $'+n('fee')+' + $'+n('qp')+'/QBM<br>Pay: Floor: $'+n('base')+' + $'+n('sp')+'/QBM'});
+ var v={};['fee','qp','base','sp','leads','clients','call','wrap'].forEach(function(k){v[k]=n(k)});
+ saved.push({p:p,r:r,v:v});
  drawSaved();
 }
 function clearScn(){saved=[];drawSaved()}
 function split(r){if(!(r.rev>0))return '-';var sp=r.pay/r.rev*100;return '<b>'+sp.toFixed(1)+'% / '+(100-sp).toFixed(1)+'%</b>'}
 function drawSaved(){
  if(!saved.length){$('saved').innerHTML='<tr><td>Nothing saved yet. Set the sliders, then press Save.</td></tr>';return}
- var c=function(x,k){return '<td class="n '+(k||'')+'">'+x+'</td>'},H=function(x){return '<th class="n">'+x+'</th>'};
- var h='<tr><th>#</th>'+['Leads a month','Tap','Stay','Qualified','Booked','QBMs','TapLive revenue','Average setter','Busy','Target check<br>setters / TapLive'].map(H).join('')+'<th>Pricing and pay</th></tr>';
- saved.forEach(function(s,i){
-  h+='<tr><td>'+(i+1)+'</td>'+c('<b>'+N(s.leads)+'</b>')+c(s.p.tap+'%')+c(s.p.stay+'%')+c(s.p.qual+'%')+c(s.p.book+'%')+c(N(s.r.qbm))+c($$(s.r.left),s.r.left<0?'neg':'pos')+c($$(s.r.per))+c(Math.round(s.r.busy*100)+'%')+c(split(s.r))+'<td style="white-space:nowrap;font-size:13px">'+s.m+'</td></tr>';
+ var M=function(x){return '$'+x.toLocaleString('en-US',{minimumFractionDigits:x%1?2:0})},Q=function(x){return x<10?(Math.round(x*10)/10).toLocaleString('en-US'):N(x)};
+ var rows=[
+  ['The 4 funnel factors'],
+  ['Tap % (of all leads)',function(s){return s.p.tap+'%'}],
+  ['Stay past 15 seconds %',function(s){return s.p.stay+'%'}],
+  ['Qualified % (of those who stay)',function(s){return s.p.qual+'%'}],
+  ['Booking rate % (of the qualified)',function(s){return s.p.book+'%'}],
+  ['Pricing and pay'],
+  ['Client fee a month',function(s){return M(s.v.fee)}],
+  ['Client pays per QBM',function(s){return M(s.v.qp)}],
+  ['Setter base a month',function(s){return M(s.v.base)}],
+  ['Setter gets per QBM',function(s){return M(s.v.sp)}],
+  ['Leads a month (all clients)',function(s){return N(s.v.leads)}],
+  ['Clients paying the monthly fee',function(s){return N(s.v.clients)}],
+  ['Setters needed',function(s){return N(s.r.setters)}],
+  ['Average call, minutes (talk)',function(s){return s.v.call}],
+  ['Wrap-up, minutes',function(s){return s.v.wrap}],
+  ['The funnel'],
+  ['Tapped',function(s){return Q(s.r.taps)}],
+  ['Stayed past 15 seconds',function(s){return Q(s.r.stay)}],
+  ['Qualified',function(s){return Q(s.r.qual)}],
+  ['Booked (QBM)',function(s){return Q(s.r.qbm)}],
+  ['Results'],
+  ['Client pays, total a month',function(s){return $$(s.r.rev)}],
+  ['Setters get, total a month',function(s){return $$(s.r.pay)}],
+  ['TapLive revenue a month',function(s){return '<b class="'+(s.r.left<0?'neg':'pos')+'">'+$$(s.r.left)+'</b>'}],
+  ['Target check: setters / TapLive',function(s){return split(s.r)}],
+  ['Paid to an "average" setter a month',function(s){return '<b>'+$$(s.r.per)+'</b>'}],
+  ['Setters busy',function(s){return Math.round(s.r.busy*100)+'%'}]
+ ];
+ var h='<tr><th></th>'+saved.map(function(s,i){return '<th class="n">Scenario '+(i+1)+'</th>'}).join('')+'</tr>';
+ rows.forEach(function(w){
+  if(!w[1]){h+='<tr class="grp"><td>'+w[0]+'</td>'+saved.map(function(){return '<td></td>'}).join('')+'</tr>';return}
+  h+='<tr><td>'+w[0]+'</td>'+saved.map(function(s){return '<td class="n">'+w[1](s)+'</td>'}).join('')+'</tr>';
  });
  $('saved').innerHTML=h;
 }
