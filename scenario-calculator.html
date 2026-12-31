@@ -63,7 +63,7 @@ small{color:#666}
 <div class="grid">
 <div>
  <div class="card">
-  <h2>The 4 funnel factors</h2>
+  <h2>From lead to booked meeting</h2>
   <div id="factors"></div>
  </div>
  <div class="card">
@@ -235,26 +235,23 @@ function drawSaved(){
  if(!saved.length){$('saved').innerHTML='<tr><td>Nothing saved yet. Set the sliders, then press Save.</td></tr>';return}
  var M=function(x){return '$'+x.toLocaleString('en-US',{minimumFractionDigits:x%1?2:0})},Q=function(x){return x<10?(Math.round(x*10)/10).toLocaleString('en-US'):N(x)};
  var rows=[
-  ['The 4 funnel factors'],
+  ['From lead to booked meeting'],
   ['Tap % (of all leads)',function(s){return s.p.tap+'%'}],
   ['Stay past 15 seconds %',function(s){return s.p.stay+'%'}],
   ['Qualified % (of those who stay)',function(s){return s.p.qual+'%'}],
   ['Booking rate % (of the qualified)',function(s){return s.p.book+'%'}],
-  ['Pricing and pay'],
+  ['Pricing'],
   ['Client fee a month',function(s){return M(s.v.fee)}],
   ['Client pays per QBM',function(s){return M(s.v.qp)}],
+  ['Setter pay'],
   ['Setter base a month',function(s){return M(s.v.base)}],
   ['Setter gets per QBM',function(s){return M(s.v.sp)}],
+  ['Leads and setters'],
   ['Leads a month (all clients)',function(s){return N(s.v.leads)}],
   ['Clients paying the monthly fee',function(s){return N(s.v.clients)}],
   ['Setters needed',function(s){return N(s.r.setters)}],
   ['Average call, minutes (talk)',function(s){return s.v.call}],
   ['Wrap-up, minutes',function(s){return s.v.wrap}],
-  ['The funnel'],
-  ['Tapped',function(s){return Q(s.r.taps)}],
-  ['Stayed past 15 seconds',function(s){return Q(s.r.stay)}],
-  ['Qualified',function(s){return Q(s.r.qual)}],
-  ['Booked (QBM)',function(s){return Q(s.r.qbm)}],
   ['Results'],
   ['Client pays, total a month',function(s){return $$(s.r.rev)}],
   ['Setters get, total a month',function(s){return $$(s.r.pay)}],
