@@ -87,8 +87,12 @@ small{color:#666}
 </div>
 
 <div>
- <div class="big"><div class="l">1) Left for TapLive (LMD) a month</div><div class="v" id="left">-</div><div class="s" id="leftS"></div></div>
- <div class="big w"><div class="l">2) Paid to an average setter a month</div><div class="v" id="per">-</div><div class="s" id="perS"></div></div>
+ <div class="big w"><div class="l">1) Paid to an "average" setter a month</div><div class="v" id="per">-</div><div class="s" id="perS"></div></div>
+ <div class="big"><div class="l">2) Left for TapLive a month</div><div class="v" id="left">-</div><div class="s" id="leftS"></div></div>
+ <div class="card" style="margin-top:14px">
+  <h2>The funnel</h2>
+  <div id="funnel"></div>
+ </div>
  <div id="flags"></div>
  <div class="card" style="margin-top:14px">
   <h2>What an average setter should earn</h2>
@@ -105,15 +109,7 @@ small{color:#666}
   <p style="margin:0 0 6px;font-size:14px"><b>Small teams need more slack.</b> With one setter, a single long call makes everyone behind it wait. With more setters sharing the leads, each can be busier and leads still get answered fast.</p>
   <p style="margin:0;font-size:13px;color:#555">Busy limits used here (an estimate from standard queueing math): 1 setter about 20%, 3 about 48%, 5 about 58%, 10 about 70%, 20 about 79%. Call centers usually aim for 75 to 85% and treat 85% as the ceiling.</p>
  </div>
- <div class="card" style="margin-top:14px">
-  <h2>The funnel</h2>
-  <div id="funnel"></div>
- </div>
- <div class="card">
-  <h2>The money</h2>
-  <table id="money"></table>
- </div>
- <button class="p" onclick="saveScn()">Save this scenario to compare</button>
+ <button class="p" style="margin-bottom:16px" onclick="saveScn()">Save this scenario to compare</button>
 </div>
 </div>
 
@@ -182,7 +178,6 @@ function run(p){
 function cur(){var p={};F.forEach(function(f){p[f.k]=pct(f.k)});return p}
 function $$(x){var s=Math.round(Math.abs(x)).toLocaleString('en-US');return (x<0?'-$':'$')+s}
 function N(x){return Math.round(x).toLocaleString('en-US')}
-function row(a,b,cls){return '<tr><td>'+a+'</td><td class="n '+(cls||'')+'">'+b+'</td></tr>'}
 function funnel(p,r){
  var L=Math.max(1,n('leads'));
  var steps=[['Leads',L,null,'#17191C'],['Tapped',r.taps,p.tap+'% of leads','#0b6b4c'],['Stayed past 15 seconds',r.stay,p.stay+'% of those who tapped','#087853'],['Qualified',r.qual,p.qual+'% of those who stayed','#2a9a70'],['Booked (QBM)',r.qbm,p.book+'% of the qualified','#55b890']];
@@ -216,10 +211,6 @@ function calc(){
  else fh+='<div class="flag ok">Setters about '+Math.round(r.busy*100)+'% busy (limit about '+Math.round(lim*100)+'% for '+r.setters+' setter(s), estimate).</div>';
  $('flags').innerHTML=fh;
  $('funnel').innerHTML=funnel(p,r);
- $('money').innerHTML='<tr><th>Item</th><th class="n">A month</th></tr>'
-  +row('Client monthly fees',$$(r.feeRev))+row('Client QBM charges',$$(r.qbmRev))+row('Total client pays',$$(r.rev))
-  +row('Setter pay, all',$$(r.pay))+row('Left for TapLive (LMD)',$$(r.left),r.left<0?'neg':'pos')
-  +row('Setter pay, average each',$$(r.per))+row('Left per QBM',r.qbm?$$(r.left/r.qbm):'-');
  var best=null;
  F.forEach(function(f){
   var a=Object.assign({},p),b=Object.assign({},p);
