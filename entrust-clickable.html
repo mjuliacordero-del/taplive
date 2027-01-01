@@ -63,7 +63,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.245fr) minmax(0
 .say{font-size:16px;line-height:1.4;display:grid;gap:3px}
 .do{color:var(--do);font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.03em}.sayc{color:var(--sayc)}.askc{color:var(--askc);font-weight:700}
 .key{display:flex;gap:12px;font-size:13px;font-weight:600;margin-left:6px}
-textarea.edit{width:100%;font-size:15px;line-height:1.4;border:1.5px dashed var(--green);border-radius:10px;padding:10px 12px;background:var(--tint);resize:vertical;min-height:84px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 11px;font-size:13px}
 .chip:hover{border-color:var(--edge)}
@@ -184,7 +183,7 @@ main .col:not([aria-label=Script]) #info .row:not(.on):hover{background:#202327;
   </section>
   <section class="col" aria-label="Script"><div class="panel">
     <div class="ph"><h2>Script</h2><span class="key"><span class="do">Do</span><span class="sayc">Say</span><span class="askc">Ask</span></span><span class="sp"></span>
-      <button class="btn sm" id="copy">Copy script</button><button class="btn sm" id="edit">Edit script</button></div>
+      </div>
     <div class="scroll" id="script"></div>
   </div></section>
   <section class="col" aria-label="Studies and FAQ">
@@ -198,7 +197,7 @@ main .col:not([aria-label=Script]) #info .row:not(.on):hover{background:#202327;
 <dialog id="end"></dialog>
 
 <script>
-/* ===== CONTENT: change the words here, or use "Edit script" on the page ===== */
+/* ===== CONTENT: change the words here ===== */
 const STEPS=[
  {id:'greet',name:'Greeting',tool:'form',say:'Hi, thanks for reaching out to Entrust Clinical Research, this is Mary Julia. English or Spanish?'},
  {id:'why',name:'Steer: Why Click?',tool:'form',info:'studies',say:'What made you click today: Is there a study you were looking at?'},
@@ -235,12 +234,11 @@ const TIMES={Morning:['8:30 AM','9:30 AM','10:30 AM','11:30 AM'],Afternoon:['12:
 const TOOLS=[['form','Form'],['booking','Booking'],['slides','Slides']],INFO=[['studies','Studies'],['answers','FAQ']];
 const open=k=>{INFO.some(x=>x[0]===k)?S.info=k:S.tool=k};
 
-/* ===== STATE: call details live only in this tab; only script wording is saved ===== */
-const KEY='taplive-entrust-script-v1',$=s=>document.querySelector(s);
+/* ===== STATE: call details live only in this tab ===== */
+const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let words={};try{words=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const say=s=>words[s.id]??s.say;
-let S,editing=false,t0;const shut=new Set(); /* steps she closed; all open on refresh */
+const say=s=>s.say;
+let S,t0;const shut=new Set(); /* steps she closed; all open on refresh */
 function blank(){S={step:0,tool:'form',info:'studies',far:0,study:-1,a:{},ans:-1,faq:'',form:{name:'Jordan Pike',phone:'',email:'',notes:''},day:-1,half:'Morning',time:'',booked:false,read:false,slide:0,share:false,pop:'',dev:{},mute:false,cam:true};t0=Date.now()}
 const days=(()=>{const o=[],d=new Date();while(o.length<5){d.setDate(d.getDate()+1);if(d.getDay()%6)o.push(new Date(d))}return o})();
 const dayName=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
@@ -260,7 +258,7 @@ function paint(t){return t.split(/(\[[^\]]*\])|\n/).filter(x=>x&&x.trim()).map(x
 /* ===== SCREEN ===== */
 function stepBody(s,i){
   let res='';
-  let h=editing?`<textarea class="edit" data-edit="${s.id}" aria-label="${esc(s.name)} script">${esc(say(s))}</textarea>${i?'':`<p class="sm mut">Questions turn purple on their own. Put things you do in [brackets] to make them a pink tag.</p>`}`:`<div class="say">${paint(say(s))}</div>`;
+  let h=`<div class="say">${paint(say(s))}</div>`;
   if(s.id==='why'&&S.study<0)h+=`<div>${tag('Pick their study \u2192','tool','studies')}</div>`;
   if(s.id==='ask'){
     if(S.study<0)h+=`<p class="sm mut">Their questions show here once you pick a study.</p>`;
@@ -281,7 +279,6 @@ function done(i){return[S.far>0,S.study>=0,!!fit(),!!S.faq||S.booked,S.booked,S.
 function got(i){return['',S.study>=0?STUDIES[S.study].n:'',{yes:'May be a fit',maybe:'To check',no:'May not match'}[fit()]||'',S.faq,S.booked?when():'',S.read?'Yes':''][i]}
 function draw(keepTool){
   S.far=Math.max(S.far,S.step); /* greeting checks off once you move past it */
-  $('#edit').textContent=editing?'Done':'Edit script';
   $('#script').innerHTML=STEPS.map((s,i)=>`<div class="step ${S.step===i?'open':''} ${done(i)?'done':''}" data-i="${i}"><button data-act="step" data-v="${i}" ${S.step===i?'aria-current="step"':''}><span class="num">${done(i)?'\u2713':i+1}</span>${esc(s.name)}<span class="got">${esc(got(i))}</span></button><button class="tog" data-act="tog" data-v="${i}" aria-expanded="${!shut.has(i)}" aria-label="${shut.has(i)?'Open':'Close'} ${esc(s.name)}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${shut.has(i)?'M3 5l4 4 4-4':'M3 9l4-4 4 4'}"/></svg></button>${shut.has(i)?'':`<div class="body">${stepBody(s,i)}</div>`}</div>`).join('');
   const nm=S.form.name||'Caller',ini=nm.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
   $('#ini').textContent=ini;$('#caller').textContent=nm;$('#cam').innerHTML=`<div class="face"><b>${esc(ini)}</b>${esc(nm)}</div>${S.share?`<div class="share"><span>On their screen: ${SENT[S.share]||esc(SLIDES[S.slide].t)}</span><button data-act="stop">Stop</button></div>`:''}<div class="me">${S.cam?'You':'Camera off'}</div>`;
@@ -328,19 +325,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   const n=document.querySelector(`[data-act="${act}"]`+(v!=null?`[data-v="${CSS.escape(v)}"]`:''));if(n&&!$('#end').open)n.focus({preventScroll:true})});
 document.addEventListener('input',e=>{const d=e.target.dataset;
   if(d.d)S.dev[d.d]=e.target.value;
-  if(d.f){S.form[d.f]=e.target.value;draw(true)}
-  if(d.edit){words[d.edit]=e.target.value;try{localStorage.setItem(KEY,JSON.stringify(words))}catch(x){}}});
+  if(d.f){S.form[d.f]=e.target.value;draw(true)}});
 document.addEventListener('click',e=>{if(S.pop&&!e.target.closest('[data-act],#ctl')){S.pop='';draw(true)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pop){S.pop='';draw(true)}});
 /* clicking anywhere in a step makes it the current one and opens its tools */
-document.addEventListener('click',e=>{const o=e.target.closest('.step');if(!o||editing||e.target.closest('button')||String(getSelection())||+o.dataset.i===S.step)return;ACT.step(o.dataset.i);draw()});
-$('#edit').onclick=()=>{editing=!editing;draw()};
+document.addEventListener('click',e=>{const o=e.target.closest('.step');if(!o||e.target.closest('button')||String(getSelection())||+o.dataset.i===S.step)return;ACT.step(o.dataset.i);draw()});
 document.addEventListener('click',e=>{document.querySelectorAll('.menu[open]').forEach(m=>{if(!m.contains(e.target)||e.target.closest('#reset,[data-act=end]'))m.open=false})});
 document.addEventListener('keydown',e=>{const m=$('.menu[open]');if(e.key==='Escape'&&m){m.open=false;m.querySelector('summary').focus()}});
 $('#reset').onclick=()=>{blank();draw()};
-$('#copy').onclick=async()=>{const t=STEPS.map(s=>s.name+'\n'+say(s)).join('\n\n');
-  try{await navigator.clipboard.writeText(t)}catch(x){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}
-  $('#copy').textContent='Copied';setTimeout(()=>$('#copy').textContent='Copy script',1500)};
 setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
 blank();draw();
 </script>
