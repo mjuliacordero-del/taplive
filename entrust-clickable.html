@@ -42,7 +42,7 @@ header{display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px
 .btn.go:hover{background:#6AD8AA}
 .btn:disabled{opacity:.45;cursor:default}
 /* columns */
-main{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.28fr) minmax(0,.77fr);gap:16px;padding:16px 20px;min-height:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.245fr) minmax(0,.72fr);gap:16px;padding:16px 20px;min-height:0}
 .col{min-height:0;display:flex;flex-direction:column}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:0;display:flex;flex-direction:column;flex:1;overflow:hidden}
 .ph{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);flex:none}
@@ -82,7 +82,7 @@ textarea.edit{width:100%;font-size:15px;line-height:1.4;border:1.5px dashed var(
 #ctl>.btn[aria-expanded=true]{border-color:var(--green)}
 .pop{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:15;background:#1B1D20;border:1px solid var(--edge);border-radius:14px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.6);display:grid;gap:10px}
 .pop select{border:1px solid var(--edge);border-radius:10px;padding:9px 12px;background:#000;width:100%;font-weight:400}.pop .row{background:var(--card)}
-.cam{position:relative;border-radius:16px;background:#26302E;height:min(25vh,240px);min-height:160px;overflow:hidden;display:grid;place-items:center;flex:none}
+.cam{position:relative;border-radius:16px;background:#26302E;height:min(29vh,300px);min-height:170px;overflow:hidden;display:grid;place-items:center;flex:none}
 .face{text-align:center;color:#D5DCD9}
 .face b{width:76px;height:76px;border-radius:50%;background:#43514D;display:grid;place-items:center;font-size:24px;font-weight:600;margin:0 auto 8px}
 .me{position:absolute;right:10px;bottom:10px;width:88px;height:62px;border-radius:10px;background:#000;color:#ECECE8;font-size:12px;display:grid;place-items:center;text-align:center}
@@ -111,7 +111,7 @@ textarea.edit{width:100%;font-size:15px;line-height:1.4;border:1.5px dashed var(
 label.f{display:grid;gap:5px;font-weight:500;font-size:14px}
 label.f input,label.f textarea{border:1px solid var(--edge);border-radius:10px;padding:9px 12px;background:#000;width:100%;font-weight:400;font-size:15px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.slide{border:1px solid var(--line);border-radius:12px;padding:20px;background:#26302E center/cover;height:clamp(130px,19vh,230px);width:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;color:#fff}
+.slide{border:1px solid var(--line);border-radius:12px;padding:20px;background:#26302E center/cover;height:clamp(120px,15.5vh,230px);width:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;color:#fff}
 .slide strong{font-size:22px;font-weight:700;line-height:1.15;text-wrap:balance}
 .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .thumbs button{height:46px;border-radius:9px;background:#26302E center/cover;border:2px solid transparent;padding:4px;display:flex;align-items:flex-end;opacity:.65}
@@ -138,6 +138,15 @@ main .col:not([aria-label=Script]) :is(input,textarea){background:#0C0D0E;border
 .col[aria-label=Script] .panel{--card:#FAF8F4;--ink:#1B1C20;--mut:#62656B;--line:#DEDAD2;--edge:#B9B5AC;--soft:#F0EDE6;--tint:#DDF1E7;--green:#137A52;--redt:#FBE3DF;--red:#A93226;--do:#A81E62;--sayc:#1B5AA6;--askc:#6A35C2;background:var(--card);color:var(--ink);border-color:var(--card);color-scheme:light}
 main .step.open{background:#F0EDE6}main .step.open .num{color:#fff}main .step.done .num{color:#fff}
 main .tag{background:#FBE0EC}main button.tag:hover{background:#F6CBDD}
+#tool .btn{font-size:14px;padding:8px 11px}
+/* Studies and FAQ: tabs and rows look like buttons */
+#itabs{gap:8px;padding:12px 18px;border-bottom:0}
+#itabs button{flex:1;text-align:center;margin:0;padding:9px 12px;border:1px solid #34363B;border-radius:10px;background:#17191C;font-weight:600}
+#itabs button:hover{border-color:#8A8D93;color:var(--ink)}
+#itabs [aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#111214}
+main .col:not([aria-label=Script]) #info .row:not(.on){background:#17191C;border:1px solid #2B2D31;border-radius:12px;padding:9px 14px}
+main .col:not([aria-label=Script]) #info .row:not(.on):hover{background:#202327;border-color:#6B6E74}
+#info .tool{gap:8px}
 </style>
 </head>
 <body>
@@ -294,7 +303,7 @@ const sendBtn=k=>`<button class="btn" data-act="send" data-v="${k}">${S.share===
 function panel(k){
   if(k==='studies')return STUDIES.map((s,i)=>`<button class="row ${S.study===i?'on':''}" aria-pressed="${S.study===i}" data-act="study" data-v="${i}"><b>${esc(s.n)}</b><span class="mut">${esc(s.s)}</span></button>`).join('')+'<p class="sm mut">Confirm with Entrust which studies are open.</p>';
   if(k==='answers')return ANSWERS.map(([q,a],i)=>`<button class="row ${S.ans===i?'on':''}" aria-expanded="${S.ans===i}" data-act="ans" data-v="${i}"><b>${esc(q)}</b>${S.ans===i?`<span class="a sayc">${esc(a)}</span>`:''}</button>`).join('');
-  if(k==='form')return`<label class="f">Name<input data-f="name" value="${esc(S.form.name)}"></label><div class="two"><label class="f">Phone<input data-f="phone" type="tel" value="${esc(S.form.phone)}"></label><label class="f">Email<input data-f="email" type="email" value="${esc(S.form.email)}"></label></div><label class="f">Notes for the study team<textarea data-f="notes" rows="3">${esc(S.form.notes)}</textarea></label><div>${sendBtn('form')}</div>`;
+  if(k==='form')return`<label class="f">Name<input data-f="name" value="${esc(S.form.name)}"></label><div class="two"><label class="f">Phone<input data-f="phone" type="tel" value="${esc(S.form.phone)}"></label><label class="f">Email<input data-f="email" type="email" value="${esc(S.form.email)}"></label></div><label class="f">Notes for the study team<textarea data-f="notes" rows="2">${esc(S.form.notes)}</textarea></label><div>${sendBtn('form')}</div>`;
   if(k==='booking')return`<h2>Day</h2><div class="chips">${days.map((d,i)=>chip('day',i,S.day===i,dayName(d))).join('')}</div><h2 style="margin-top:8px">Time</h2><div class="chips">${Object.keys(TIMES).map(x=>chip('half',x,S.half===x)).join('')}</div><div class="chips">${TIMES[S.half].map(x=>chip('time',x,S.time===x)).join('')}</div><div class="chips" style="margin-top:4px"><button class="btn go" data-act="book" ${when()&&!S.booked?'':'disabled'}>${S.booked?'Booked':when()?'Book '+esc(when()):'Pick a day and time'}</button> ${sendBtn('booking')}</div><p class="sm mut">Sample times. Entrust\u2019s real calendar goes here.</p>`;
   const s=SLIDES[S.slide];return`<div class="slide" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 25%,rgba(0,0,0,.88)),url(${PIC+s.img}.webp);background-position:${s.pos||'center'}"><strong>${esc(s.t)}</strong><span>${esc(s.sub)}</span></div><div class="thumbs">${SLIDES.map((x,i)=>`<button data-act="slide" data-v="${i}" aria-label="Slide ${i+1}: ${esc(x.t)}" aria-pressed="${S.slide===i}" class="${S.slide===i?'on':''}" style="background-image:url(${PIC+x.img}.webp);background-position:${x.pos||'center'}"><i>${i+1}</i></button>`).join('')}</div><div><button class="btn go" data-act="share">${S.share===true?'Stop showing':'Show on caller\u2019s screen'}</button></div><p class="sayc">${esc(s.say)}</p><p class="sm mut">Entrust\u2019s own numbers. Confirm with them before real calls.</p>`;
 }
