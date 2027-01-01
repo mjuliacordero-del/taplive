@@ -243,6 +243,7 @@ const when=()=>S.day>=0&&S.time?dayName(days[S.day])+', '+S.time:'';
 /* pink tags: slides, form, booking, studies and answers open when tapped; anything else is just a tag */
 const tag=(t,act,v)=>act?`<button class="tag" data-act="${act}" data-v="${v||''}">${esc(t)}</button>`:`<span class="tag">${esc(t)}</span>`;
 function doTag(t){t=t.trim().replace(/\.$/,'');const k=(t.match(/slides|form|booking|studies|answers|faq/i)||[''])[0].toLowerCase().replace('faq','answers');
+  if(k&&!/[\u2190\u2192]/.test(t))t=/studies|answers/.test(k)?t+' \u2192':'\u2190 '+t; /* arrow points at the panel it opens */
   if(k==='slides')return tag(S.share===true?'Stop showing slides':t,'send','slides');return k?tag(t,'tool',k):tag(t)}
 const line=(c,t)=>`<span class="${c}">${esc(t)}</span>`;
 function paint(t){return t.split(/(\[[^\]]*\])|\n/).filter(x=>x&&x.trim()).map(x=>x[0]==='['?doTag(x.slice(1,-1)):(x.match(/[^.?!]+[.?!]*/g)||[x]).map(y=>y.trim()).filter(Boolean).map(y=>line(/\?$/.test(y)?'askc':'sayc',y)).join('')).join('')}
@@ -251,7 +252,7 @@ function paint(t){return t.split(/(\[[^\]]*\])|\n/).filter(x=>x&&x.trim()).map(x
 function stepBody(s,i){
   let res='';
   let h=editing?`<textarea class="edit" data-edit="${s.id}" aria-label="${esc(s.name)} script">${esc(say(s))}</textarea>${i?'':`<p class="sm mut">Questions turn purple on their own. Put things you do in [brackets] to make them a pink tag.</p>`}`:`<div class="say">${paint(say(s))}</div>`;
-  if(s.id==='why'&&S.study<0)h+=`<div>${tag('Pick their study','tool','studies')}</div>`;
+  if(s.id==='why'&&S.study<0)h+=`<div>${tag('Pick their study \u2192','tool','studies')}</div>`;
   if(s.id==='ask'){
     if(S.study<0)h+=`<p class="sm mut">Their questions show here once you pick a study.</p>`;
     else{const st=STUDIES[S.study],f=fit();
@@ -262,8 +263,8 @@ function stepBody(s,i){
       if(f==='no')res=`<div class="res n">May not match this study. <button data-act="tool" data-v="studies" style="text-decoration:underline">Try another</button> or <button data-act="ans" data-v="6" style="text-decoration:underline">save for later</button></div>`;
     }
   }
-  if(s.id==='book')h+=S.booked?`<div class="res y">Booked: ${esc(when())}</div>`:`<div>${tag('Go to booking','tool','booking')}</div>`;
-  if(s.id==='confirm')h+=`<div class="say">${line('sayc',`${S.form.name||'(get name)'}, ${S.form.phone||'(get phone)'}, ${S.form.email||'(get email)'}, ${S.booked?when():'(not booked yet)'}.`)}${line('askc','Is that right?')}</div><div class="chips">${chip('read','1',S.read,'Details are right')}${tag('Fix in form','fix')}</div>`;
+  if(s.id==='book')h+=S.booked?`<div class="res y">Booked: ${esc(when())}</div>`:`<div>${tag('\u2190 Go to booking','tool','booking')}</div>`;
+  if(s.id==='confirm')h+=`<div class="say">${line('sayc',`${S.form.name||'(get name)'}, ${S.form.phone||'(get phone)'}, ${S.form.email||'(get email)'}, ${S.booked?when():'(not booked yet)'}.`)}${line('askc','Is that right?')}</div><div class="chips">${chip('read','1',S.read,'Details are right')}${tag('\u2190 Fix in form','fix')}</div>`;
   if(res)h+=`<div class="foot">${res}</div>`;
   return h;
 }
