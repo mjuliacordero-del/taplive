@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TapLive Setter Screen: Entrust (clickable demo)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--page:#000;--card:#111214;--ink:#ECECE8;--mut:#A3A7AD;--line:#2B2D31;--soft:#1B1D20;--green:#4CC894;--tint:#10291F;--red:#F08A7C;--redt:#331A17;--edge:#4A4D53;--do:#FF9CC8;--sayc:#7CC0FF;--askc:#C09BFF}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 Geist,Inter,system-ui,sans-serif;color:var(--ink);background:var(--page);display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr) auto;height:100vh;min-width:320px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+h2{font-size:15px;font-weight:600;margin:0}
+p{margin:0}
+.mut{color:var(--mut)} .sm{font-size:13px}
+/* left menu */
+.rail{grid-row:1/-1;background:#0B0C0D;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:17px 0 14px;min-height:0;overflow:hidden}
+.ri{width:44px;height:34px;border-radius:99px;display:grid;place-items:center;color:var(--mut);flex:none}.ri.on{background:#26282C;color:var(--ink)}.ri:nth-of-type(1){margin:10px 0 12px}
+/* top */
+header{display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line);background:#1B1C20}
+.av{width:32px;height:32px;border-radius:50%;background:#3A2C31;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}.av.me2{background:#2A3634}
+.nm{display:grid;line-height:1.3;font-size:13px;color:var(--mut);margin-left:-4px}.nm b{font-size:14.5px;font-weight:600;color:var(--ink)}
+.conn{font-size:13px;color:var(--mut);margin-left:-4px}
+.menu{position:relative}.menu summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}.menu summary::-webkit-details-marker{display:none}
+.pill{border:1px solid #34363B;border-radius:99px;height:42px;padding:0 14px;font-weight:600;font-size:14.5px;white-space:nowrap}.pill.dash{border:1px dashed #6B6E74;font-weight:400;font-size:13px;color:#B5B8BD}
+.pill:hover,.menu[open] .pill{border-color:#8A8D93}.ud{color:var(--mut)}
+.bell{position:relative;width:40px;height:40px;justify-content:center}.bell em{position:absolute;top:1px;right:1px;min-width:19px;height:19px;border-radius:99px;background:#F2A093;color:#1B1C20;font:600 12px/19px Geist,Inter,sans-serif;text-align:center}
+.about{position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 90px);overflow:auto;background:#1B1D20;border:1px solid var(--edge);border-radius:16px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.6);display:grid;gap:12px}
+.about.small{width:270px}
+.about h3{margin:0 0 2px;font-size:13px;font-weight:500;color:var(--mut)}
+.about .urgent{background:#0B0C0D;border-radius:12px;padding:12px 14px;display:grid;gap:10px;justify-items:start}
+.live{display:inline-flex;align-items:center;gap:8px;background:var(--tint);color:var(--green);font-weight:600;border-radius:99px;padding:7px 12px 7px 11px;font-size:14.5px}
+#clock{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-weight:400;color:var(--ink);font-size:15.5px}
+.live i{width:11px;height:11px;opacity:.7;border-radius:50%;background:var(--green)}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:500;text-align:center}
+.btn:hover{border-color:var(--edge)}
+.btn.go{background:var(--green);border-color:var(--green);color:#06140E;font-weight:600}
+.btn.go:hover{background:#6AD8AA}
+.btn:disabled{opacity:.45;cursor:default}
+/* columns */
+main{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.28fr) minmax(0,.77fr);gap:16px;padding:16px 20px;min-height:0}
+.col{min-height:0;display:flex;flex-direction:column}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:0;display:flex;flex-direction:column;flex:1;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);flex:none}
+.scroll{overflow:auto;min-height:0;flex:1}
+/* script */
+.step{position:relative;padding:6px 0 8px}
+.step>button:not(.tog){display:flex;align-items:center;gap:8px;width:100%;padding:6px 50px 4px 18px;font-weight:500;font-size:13px;color:var(--mut)}.step.open>button:not(.tog){color:var(--ink)}
+.step>button:focus-visible{outline-offset:-3px}
+.step .tog{position:absolute;top:6px;right:12px;width:32px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--mut)}.step .tog:hover{color:var(--ink)}
+.step>button:hover{background:var(--soft)}
+.num{width:20px;height:20px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none;color:var(--mut)}
+.step.open .num{background:var(--ink);border-color:var(--ink);color:#111214}
+.step.done .num{background:var(--green);border-color:var(--green);color:#06140E}
+.step>button .got{margin-left:auto;font-weight:400;font-size:13px;color:var(--mut);text-align:right}
+.body{padding:2px 18px 8px;display:grid;gap:10px;font-size:14px}
+.tag{display:inline-block;justify-self:start;background:#3A1B2B;color:var(--do);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.03em;line-height:1.35;border-radius:8px;padding:5px 10px}button.tag:hover{background:#522640}.say .tag{margin-top:6px}.chips .tag{align-self:center}
+.step.open{box-shadow:inset 3px 0 0 var(--green);background:#17191C}
+.say{font-size:16px;line-height:1.4;display:grid;gap:3px}
+.do{color:var(--do);font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.03em}.sayc{color:var(--sayc)}.askc{color:var(--askc);font-weight:700}
+.key{display:flex;gap:12px;font-size:13px;font-weight:600;margin-left:6px}
+textarea.edit{width:100%;font-size:15px;line-height:1.4;border:1.5px dashed var(--green);border-radius:10px;padding:10px 12px;background:var(--tint);resize:vertical;min-height:84px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 11px;font-size:13px}
+.chip:hover{border-color:var(--edge)}
+.chip.on{background:var(--tint);border-color:var(--green);color:var(--green);font-weight:600}
+.chip.no.on{background:var(--redt);border-color:var(--red);color:var(--red)}
+.q{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:5px 0;font-size:15px}
+.q .chips{flex-wrap:nowrap;gap:6px;flex:none}.q .chip{padding:5px 11px}
+.res{border-radius:10px;padding:10px 14px;background:var(--soft)}
+.res.y{background:var(--tint);color:var(--green);font-weight:600}.res.n{background:var(--redt);color:var(--red)}
+.foot{display:flex;gap:8px}
+.body .foot .res{flex:1 1 100%}
+.body .foot{flex-wrap:wrap}
+@media(max-width:1320px){.q{flex-wrap:wrap;gap:6px}.body{padding-left:18px}}
+/* camera */
+#ctl{position:relative;display:grid;grid-template-columns:1fr 1.1fr 42px 1.6fr 1.3fr;gap:8px}#ctl>.btn{padding-left:4px;padding-right:4px;white-space:nowrap;font-size:14px}#ctl>.gear{display:grid;place-items:center;padding:0}
+#ctl>.btn[aria-expanded=true]{border-color:var(--green)}
+.pop{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:15;background:#1B1D20;border:1px solid var(--edge);border-radius:14px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.6);display:grid;gap:10px}
+.pop select{border:1px solid var(--edge);border-radius:10px;padding:9px 12px;background:#000;width:100%;font-weight:400}.pop .row{background:var(--card)}
+.cam{position:relative;border-radius:16px;background:#26302E;height:min(25vh,240px);min-height:160px;overflow:hidden;display:grid;place-items:center;flex:none}
+.face{text-align:center;color:#D5DCD9}
+.face b{width:76px;height:76px;border-radius:50%;background:#43514D;display:grid;place-items:center;font-size:24px;font-weight:600;margin:0 auto 8px}
+.me{position:absolute;right:10px;bottom:10px;width:88px;height:62px;border-radius:10px;background:#000;color:#ECECE8;font-size:12px;display:grid;place-items:center;text-align:center}
+.share{position:absolute;inset:10px 10px auto 10px;background:var(--card);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.share button{color:var(--green);font-weight:600}
+.ctl{display:flex;gap:8px;padding:12px 0;flex:none}
+.ctl .btn{flex:1;padding:9px 4px;font-size:14px}
+.ctl .off{background:var(--ink);color:#111214;border-color:var(--ink)}
+.ctl .end{background:#B3382B;border-color:#B3382B;color:#fff}
+.panel.mini{flex:none;margin-top:14px}.panel.mini .ph{padding:10px 18px}
+.checks{padding:6px 18px 10px;display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+.ck{display:flex;gap:8px;align-items:baseline;padding:4px 0;font-size:14px;min-width:0;color:var(--mut)}
+.ck span:first-child{width:16px;flex:none}
+.ck.on{color:var(--ink)}.ck.on span:first-child{color:var(--green);font-weight:600}
+.ck em{font-style:normal;margin-left:auto;text-align:right;font-size:13px}
+/* tools */
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px;flex:none}
+.tabs button{padding:15px 11px 13px;font-weight:500;color:var(--mut);border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--green)}
+.tool{padding:14px 18px;display:grid;gap:10px;align-content:start}
+.row{border:1px solid var(--line);border-radius:12px;padding:9px 14px;width:100%;display:block}
+.row:hover{border-color:var(--edge)}
+.row.on{border-color:var(--green);background:var(--tint)}
+.row b{font-weight:600;display:block}
+.row .a{display:block;margin-top:6px;font-size:15px;line-height:1.4}
+label.f{display:grid;gap:5px;font-weight:500;font-size:14px}
+label.f input,label.f textarea{border:1px solid var(--edge);border-radius:10px;padding:9px 12px;background:#000;width:100%;font-weight:400;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slide{border:1px solid var(--line);border-radius:12px;padding:20px;background:#26302E center/cover;height:clamp(130px,19vh,230px);width:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;color:#fff}
+.slide strong{font-size:22px;font-weight:700;line-height:1.15;text-wrap:balance}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.thumbs button{height:46px;border-radius:9px;background:#26302E center/cover;border:2px solid transparent;padding:4px;display:flex;align-items:flex-end;opacity:.65}
+.thumbs button:hover{opacity:1}.thumbs button.on{border-color:var(--green);opacity:1}
+.thumbs i{font-style:normal;font-size:12px;font-weight:600;background:rgba(0,0,0,.75);color:#fff;border-radius:5px;padding:0 6px}
+/* bottom */
+footer{display:flex;gap:8px 28px;flex-wrap:wrap;align-items:center;padding:11px 20px;border-top:1px solid var(--line);background:var(--card);font-size:14px}
+footer b{font-weight:600}
+footer .em{margin-left:auto;color:var(--red);font-weight:500}
+dialog{border:0;border-radius:18px;padding:26px;width:min(460px,92vw);color:var(--ink);background:var(--card);outline:1px solid var(--line)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{font-size:20px;margin-bottom:12px}
+dl{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0 0 18px}dt{color:var(--mut)}dd{margin:0}
+@media(max-width:1320px){#ctl{gap:5px;grid-template-columns:auto auto 34px auto auto}#ctl>.btn{font-size:12.5px;padding-left:5px;padding-right:5px}.checks{grid-template-columns:1fr}.ck{padding:1px 0}}
+@media(max-width:1080px){body{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}.rail{display:none}header{flex-wrap:wrap;padding:12px 16px;position:relative}.menu{position:static}.about{right:16px}main{grid-template-columns:1fr;padding:16px}.cam{order:0}.q{flex-wrap:wrap}.tabs{overflow-x:auto}footer .em{margin-left:0}}
+</style>
+</head>
+<body>
+<!-- Left menu: placeholder only, copied from Schneider's console -->
+<nav class="rail" aria-label="Menu (placeholder)"><svg viewBox="0 0 64 64" width="30" height="30" role="img" aria-label="TapLive"><rect width="64" height="64" rx="11" fill="#fff"/><g fill="#17191C"><path d="M10 14H54V16A8 8 0 0 1 46 24H38V30A10 10 0 0 1 28 40H26V24H10Z"/><circle cx="32" cy="48" r="5.5"/></g></svg><span class="ri" role="img" aria-label="Expand sidebar" title="Expand sidebar"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="3" width="15" height="14" rx="2"/><path d="M7.500 3v14"/></svg></span><span class="ri on" role="img" aria-label="Console" title="Console"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12v-2a7 7 0 0 1 14 0v2"/><rect x="2.500" y="11" width="3.500" height="5.500" rx="1.500"/><rect x="14" y="11" width="3.500" height="5.500" rx="1.500"/></svg></span><span class="ri" role="img" aria-label="Follow-up" title="Follow-up"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 5l1.300 1.300L6 4M2.500 10.500l1.300 1.300L6 9.500M2.500 16l1.300 1.300L6 15M9.500 5.500h8M9.500 11h8M9.500 16.500h8"/></svg></span><span class="ri" role="img" aria-label="My calls" title="My calls"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h3l1.500 4-2 1.300a10 10 0 0 0 5 5l1.300-2 4 1.500v3a1.500 1.500 0 0 1-1.600 1.500A13.500 13.500 0 0 1 2.500 4.600 1.500 1.500 0 0 1 4 3zM12 3a5 5 0 0 1 5 5M12 6a2 2 0 0 1 2 2"/></svg></span><span class="ri" role="img" aria-label="Scripts" title="Scripts"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.500 14V4.500A1.500 1.500 0 0 0 4 3h9.500A1.500 1.500 0 0 1 15 4.500V14M2.500 4.500A1.500 1.500 0 0 1 4 3M8 17h8a1.500 1.500 0 0 0 1.500-1.500V14H9.500v1.500A1.500 1.500 0 0 1 8 17a2.500 2.500 0 0 1-2.500-2.500M8.500 7h3.500M8.500 10h3.500"/></svg></span><span class="ri" role="img" aria-label="Shifts and pay" title="Shifts and pay"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="4" width="15" height="13.500" rx="2"/><path d="M2.500 8h15M6.500 2.500V5M13.500 2.500V5M6.500 11.500h.1M10 11.500h.1M13.500 11.500h.1M6.500 14.500h.1M10 14.500h.1"/></svg></span><span class="ri" role="img" aria-label="My progress" title="My progress"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v14h14.500M6 13l3.500-4 3 2.500L17 6M13.500 6H17v3.500"/></svg></span><span class="sp"></span><span class="ri" role="img" aria-label="Settings" title="Settings"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="2.500"/><path d="M10 2.500v2M10 15.500v2M2.500 10h2M15.500 10h2M4.700 4.700l1.400 1.400M13.900 13.900l1.400 1.400M4.700 15.300l1.400-1.400M13.900 6.100l1.400-1.400"/></svg></span><span class="ri" role="img" aria-label="Help" title="Help"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.500"/><path d="M7.800 8a2.200 2.200 0 1 1 3.200 2c-.7.400-1 .8-1 1.500M10 14v.1"/></svg></span><span class="ri" role="img" aria-label="Demo screens" title="Demo screens"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="7" width="12" height="10" rx="1.500"/><path d="M5.500 4.500h10a2 2 0 0 1 2 2V14M2.500 10h12"/></svg></span></nav>
+<header>
+  <span class="av" id="ini"></span>
+  <div class="nm"><span>Entrust Clinical Research (demo)</span><b id="caller"></b></div>
+  <div class="live"><i></i>Live <span id="clock">0:00</span></div>
+  <span class="conn">Connected</span>
+  <div class="sp"></div>
+  <details class="menu"><summary class="pill dash">Demo: On a call <svg class="ud" width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6l4-4 4 4M2 12l4 4 4-4"/></svg></summary>
+    <div class="about small"><span class="mut sm">Demo. Nothing here is real.</span><button class="btn" id="reset">New call</button><button class="btn" data-act="end">End call and see summary</button></div></details>
+  <details class="menu" id="who"><summary class="pill"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.8"/><path d="M8 7.4v3.6M8 5v.1"/></svg>About this client</summary>
+    <div class="about">
+      <div><h3>What they do</h3>Clinical research center in Miami. They run studies people can choose to join.</div>
+      <div><h3>Good to know</h3>Over 100 completed studies. English and Spanish.</div>
+      <div><h3>Studies on their site</h3>COVID-19, fatty liver, cirrhosis, hypertension + high cholesterol, 65+ and recent antibiotics</div>
+      <div><h3>Open</h3>Mon-Fri, 8 am-4 pm</div>
+      <div><h3>Visit</h3>10621 N Kendall Dr, Suite 218, Miami 33176. Look for the Entrust sign in the lobby.</div>
+      <div><h3>Call</h3>(877) 780-4333</div>
+      <div><h3>On duty today</h3><span class="mut">Need from Entrust</span></div>
+      <div class="urgent"><div><h3>Urgent</h3>You can’t transfer this call. Ask them to hang up and dial (877) 780-4333.</div><button class="btn sm" data-act="phone" id="phone"></button><span class="sm" style="color:var(--red)">In danger? Tell them to call 911 first.</span></div>
+    </div></details>
+  <details class="menu"><summary class="bell" aria-label="Notifications, 1 unread"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5a5 5 0 0 0-5 5c0 4-1.8 5.5-2.2 6.8h14.4C16.8 13 15 11.500 15 7.500a5 5 0 0 0-5-5zM8.200 17a2 2 0 0 0 3.600 0"/></svg><em>1</em></summary>
+    <div class="about small"><div><h3>Notifications</h3>Sample: You’re certified for Entrust Clinical Research.</div></div></details>
+  <details class="menu"><summary class="acct" aria-label="Your account"><span class="av me2">MJ</span><svg class="ud" width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6l4-4 4 4M2 12l4 4 4-4"/></svg></summary>
+    <div class="about small"><div><b>Mary Julia</b><br><span class="mut">Setter</span></div></div></details>
+</header>
+<main>
+  <section class="col" aria-label="Call and tools">
+    <div class="cam" id="cam"></div>
+    <div class="ctl" id="ctl"></div>
+    <div class="panel"><div class="tabs" role="tablist" aria-label="Tools" id="tabs"></div><div class="scroll" id="tool"></div></div>
+  </section>
+  <section class="col" aria-label="Script"><div class="panel">
+    <div class="ph"><h2>Script</h2><span class="key"><span class="do">Do</span><span class="sayc">Say</span><span class="askc">Ask</span></span><span class="sp"></span>
+      <button class="btn sm" id="copy">Copy script</button><button class="btn sm" id="edit">Edit script</button></div>
+    <div class="scroll" id="script"></div>
+  </div></section>
+  <section class="col" aria-label="Studies and FAQ">
+    <div class="panel"><div class="tabs" role="tablist" aria-label="Look up" id="itabs"></div><div class="scroll" id="info"></div></div>
+    <div class="panel mini"><div class="ph"><h2>This call</h2></div><div class="checks" id="checks"></div></div>
+  </section>
+</main>
+<footer>
+  <span class="em">In danger? Tell them to call 911.</span>
+</footer>
+<dialog id="end"></dialog>
+
+<script>
+/* ===== CONTENT: change the words here, or use "Edit script" on the page ===== */
+const STEPS=[
+ {id:'greet',name:'Greeting',tool:'form',say:'Hi, thanks for reaching out to Entrust Clinical Research, this is Mary Julia. English or Spanish?'},
+ {id:'why',name:'Steer: Why Click?',tool:'form',info:'studies',say:'What made you click today: Is there a study you were looking at?'},
+ {id:'ask',name:'Ask Qualifying Questions',tool:'form',info:'studies',say:'Let me ask you a couple of quick questions to see if this study may be a fit.'},
+ {id:'slides',name:'Share Credibility Slides',tool:'slides',info:'answers',say:'You may be a fit. The next step is to talk with our study team. Let me show you briefly a bit about us, and then let\u2019s get you booked.\n[Show slides.]'},
+ {id:'book',name:'Book',tool:'booking',say:'Is morning or afternoon better?'},
+ {id:'confirm',name:'Confirm',tool:'form',say:'Let me make sure I have everything right.'}
+];
+const MIA='Can you get to visits in Miami?';
+const STUDIES=[
+ {n:'COVID-19',s:'Has COVID right now',q:['Do you have COVID-19 right now?']},
+ {n:'Fatty liver',s:'18+, diagnosed (non-alcoholic), BMI 33+',q:['Are you 18 or older?','Has a doctor told you that you have non-alcoholic fatty liver?','Is your BMI 33 or higher?',MIA],h:'Not sure of BMI? Write down height and weight.'},
+ {n:'Cirrhosis',s:'18+, diagnosed (non-alcoholic)',q:['Are you 18 or older?','Has a doctor told you that you have non-alcoholic cirrhosis?',MIA]},
+ {n:'Hypertension + high cholesterol',s:'Diagnosed with both',q:['Have you been diagnosed with high blood pressure?','Have you been diagnosed with high cholesterol?'],h:'Ask what medications they take for each.'},
+ {n:'65+ and recent antibiotics',s:'65+, antibiotics in the last 3 months',q:['Are you 65 or older?','Have you taken antibiotics in the last 3 months?'],h:'Ask which one and about when.'}
+];
+const ANSWERS=[
+ ['Do I get paid?','There may be compensation for your time and transportation if you qualify. The study team will go over the amount.'],
+ ['How many visits?','It depends on the study. The team will explain that before you decide.'],
+ ['Am I signing up?','No. This is just a conversation, and you can say no at any point.'],
+ ['Is it safe? Will it help me?','The study team will go over the risks and possible benefits with you before you decide.'],
+ ['Do you work there?','I help Entrust with scheduling.'],
+ ['Something I can\u2019t answer','That\u2019s a great question for the study team. I\u2019ll note it so they\u2019re ready for you.'],
+ ['No study fits','Nothing matches today, but new studies may open. Can we keep your information and contact you?']
+];
+/* credibility stack. Numbers are Entrust's own (site + sponsor presentation), not verified. Photos load live from their site. */
+const PIC='https://entrustclinicalresearch.com/assets/';
+const SLIDES=[
+ {t:'98% of patients stay with their study',sub:'Entrust Clinical Research',img:'clinic-visit',say:'98% of the people who join a study with Entrust stay with it.'},
+ {t:'100+ completed studies',sub:'Kendall, Miami',img:'clinic-lobby',say:'This is the lobby in Kendall, where you\u2019d come in. Entrust has completed over 100 studies.'},
+ {t:'Every team member is certified',sub:'In research standards and CPR. 40+ research sponsors and partners.',img:'yalennie-vinas',pos:'center 15%',say:'Every team member is certified in research standards. This is Yalennie Vinas, part of the Entrust team.'}
+];
+const TIMES={Morning:['8:30 AM','9:30 AM','10:30 AM','11:30 AM'],Afternoon:['12:30 PM','1:30 PM','2:30 PM','3:30 PM']};
+const TOOLS=[['form','Form'],['booking','Booking'],['slides','Slides']],INFO=[['studies','Studies'],['answers','FAQ']];
+const open=k=>{INFO.some(x=>x[0]===k)?S.info=k:S.tool=k};
+
+/* ===== STATE: call details live only in this tab; only script wording is saved ===== */
+const KEY='taplive-entrust-script-v1',$=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let words={};try{words=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const say=s=>words[s.id]??s.say;
+let S,editing=false,t0;const shut=new Set(); /* steps she closed; all open on refresh */
+function blank(){S={step:0,tool:'form',info:'studies',far:0,study:-1,a:{},ans:-1,faq:'',form:{name:'Jordan Pike',phone:'',email:'',notes:''},day:-1,half:'Morning',time:'',booked:false,read:false,slide:0,share:false,pop:'',dev:{},mute:false,cam:true};t0=Date.now()}
+const days=(()=>{const o=[],d=new Date();while(o.length<5){d.setDate(d.getDate()+1);if(d.getDay()%6)o.push(new Date(d))}return o})();
+const dayName=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+function fit(){if(S.study<0)return'';const q=STUDIES[S.study].q,a=q.map((_,i)=>S.a[i]);return a.includes('No')?'no':a.some(x=>!x)?'':a.includes('Not sure')?'maybe':'yes'}
+const chip=(act,v,on,txt,c='')=>`<button class="chip ${c} ${on?'on':''}" aria-pressed="${!!on}" data-act="${act}" data-v="${esc(v)}">${esc(txt??v)}</button>`;
+const when=()=>S.day>=0&&S.time?dayName(days[S.day])+', '+S.time:'';
+
+/* ===== COLORS: [brackets] = do (pink) · ends in ? = ask (purple) · the rest = say (blue) ===== */
+/* pink tags: slides, form, booking, studies and answers open when tapped; anything else is just a tag */
+const tag=(t,act,v)=>act?`<button class="tag" data-act="${act}" data-v="${v||''}">${esc(t)}</button>`:`<span class="tag">${esc(t)}</span>`;
+function doTag(t){t=t.trim().replace(/\.$/,'');const k=(t.match(/slides|form|booking|studies|answers|faq/i)||[''])[0].toLowerCase().replace('faq','answers');
+  if(k==='slides')return tag(S.share===true?'Stop showing slides':t,'send','slides');return k?tag(t,'tool',k):tag(t)}
+const line=(c,t)=>`<span class="${c}">${esc(t)}</span>`;
+function paint(t){return t.split(/(\[[^\]]*\])|\n/).filter(x=>x&&x.trim()).map(x=>x[0]==='['?doTag(x.slice(1,-1)):(x.match(/[^.?!]+[.?!]*/g)||[x]).map(y=>y.trim()).filter(Boolean).map(y=>line(/\?$/.test(y)?'askc':'sayc',y)).join('')).join('')}
+
+/* ===== SCREEN ===== */
+function stepBody(s,i){
+  let res='';
+  let h=editing?`<textarea class="edit" data-edit="${s.id}" aria-label="${esc(s.name)} script">${esc(say(s))}</textarea>${i?'':`<p class="sm mut">Questions turn purple on their own. Put things you do in [brackets] to make them a pink tag.</p>`}`:`<div class="say">${paint(say(s))}</div>`;
+  if(s.id==='why'&&S.study<0)h+=`<div>${tag('Pick their study','tool','studies')}</div>`;
+  if(s.id==='ask'){
+    if(S.study<0)h+=`<p class="sm mut">Their questions show here once you pick a study.</p>`;
+    else{const st=STUDIES[S.study],f=fit();
+      h+=`<div>${st.q.map((q,k)=>`<div class="q"><span class="askc">${esc(q)}</span><span class="chips">${['Yes','No','Not sure'].map(v=>chip('a',k+'|'+v,S.a[k]===v,v,v==='No'?'no':'')).join('')}</span></div>`).join('')}</div>`;
+      if(st.h)h+=`<div>${tag(st.h.replace(/\.$/,''),'note')}</div>`;
+      if(f==='yes')res=`<p class="res y">May be a fit. The study team confirms.</p>`;
+      if(f==='maybe')res=`<p class="res">Not sure yet. Book them and note what to check.</p>`;
+      if(f==='no')res=`<div class="res n">May not match this study. <button data-act="tool" data-v="studies" style="text-decoration:underline">Try another</button> or <button data-act="ans" data-v="6" style="text-decoration:underline">save for later</button></div>`;
+    }
+  }
+  if(s.id==='book')h+=S.booked?`<div class="res y">Booked: ${esc(when())}</div>`:`<div>${tag('Go to booking','tool','booking')}</div>`;
+  if(s.id==='confirm')h+=`<div class="say">${line('sayc',`${S.form.name||'(get name)'}, ${S.form.phone||'(get phone)'}, ${S.form.email||'(get email)'}, ${S.booked?when():'(not booked yet)'}.`)}${line('askc','Is that right?')}</div><div class="chips">${chip('read','1',S.read,'Details are right')}${tag('Fix in form','fix')}</div>`;
+  if(res)h+=`<div class="foot">${res}</div>`;
+  return h;
+}
+function done(i){return[S.far>0,S.study>=0,!!fit(),!!S.faq||S.booked,S.booked,S.read][i]}
+function got(i){return['',S.study>=0?STUDIES[S.study].n:'',{yes:'May be a fit',maybe:'To check',no:'May not match'}[fit()]||'',S.faq,S.booked?when():'',S.read?'Yes':''][i]}
+function draw(keepTool){
+  S.far=Math.max(S.far,S.step); /* greeting checks off once you move past it */
+  $('#edit').textContent=editing?'Done':'Edit script';
+  $('#script').innerHTML=STEPS.map((s,i)=>`<div class="step ${S.step===i?'open':''} ${done(i)?'done':''}" data-i="${i}"><button data-act="step" data-v="${i}" ${S.step===i?'aria-current="step"':''}><span class="num">${done(i)?'\u2713':i+1}</span>${esc(s.name)}<span class="got">${esc(got(i))}</span></button><button class="tog" data-act="tog" data-v="${i}" aria-expanded="${!shut.has(i)}" aria-label="${shut.has(i)?'Open':'Close'} ${esc(s.name)}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${shut.has(i)?'M3 5l4 4 4-4':'M3 9l4-4 4 4'}"/></svg></button>${shut.has(i)?'':`<div class="body">${stepBody(s,i)}</div>`}</div>`).join('');
+  const nm=S.form.name||'Caller',ini=nm.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+  $('#ini').textContent=ini;$('#caller').textContent=nm;$('#cam').innerHTML=`<div class="face"><b>${esc(ini)}</b>${esc(nm)}</div>${S.share?`<div class="share"><span>On their screen: ${SENT[S.share]||esc(SLIDES[S.slide].t)}</span><button data-act="stop">Stop</button></div>`:''}<div class="me">${S.cam?'You':'Camera off'}</div>`;
+  $('#ctl').innerHTML=`<button class="btn ${S.mute?'off':''}" data-act="mute" aria-pressed="${S.mute}">${S.mute?'Unmute':'Mute'}</button><button class="btn ${S.cam?'':'off'}" data-act="cam" aria-pressed="${!S.cam}">${S.cam?'Camera':'Camera on'}</button><button class="btn gear" data-act="pop" data-v="mic" aria-expanded="${S.pop==='mic'}" aria-label="Mic and camera settings" title="Mic and camera settings"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 5h7M13 5h3M2 13h3M9 13h7"/><circle cx="11" cy="5" r="2"/><circle cx="7" cy="13" r="2"/></svg></button><button class="btn" data-act="pop" data-v="send" aria-expanded="${S.pop==='send'}">Send to lead</button><button class="btn end" data-act="end">End call</button>${popup()}`;
+  $('#checks').innerHTML=[['Study',S.study>=0?STUDIES[S.study].n:''],['Basics',{yes:'Maybe',maybe:'To check',no:'May not'}[fit()]||''],['Contact',S.form.phone&&S.form.email?'Saved':''],['Booked',S.booked?dayName(days[S.day]).split(', ')[1]:''],['Confirmed',S.read?'Yes':'']].map(([a,b])=>`<div class="ck ${b?'on':''}"><span>${b?'\u2713':'\u25CB'}</span><span>${a}</span><em>${esc(b)}</em></div>`).join('');
+  $('#phone').textContent=S.share==='phone'?'Stop showing number':'Show number on caller\u2019s screen';
+  const tabs=(T,on)=>T.map(([k,n])=>`<button role="tab" aria-selected="${on===k}" data-act="tool" data-v="${k}">${n}</button>`).join('');
+  $('#tabs').innerHTML=tabs(TOOLS,S.tool);$('#itabs').innerHTML=tabs(INFO,S.info);
+  $('#info').innerHTML='<div class="tool">'+panel(S.info)+'</div>';
+  if(!keepTool)$('#tool').innerHTML='<div class="tool">'+panel(S.tool)+'</div>';
+}
+const SENT={phone:'(877) 780-4333',form:'Our form',booking:'Booking'};
+const DEV={Microphone:['Built-in microphone','Headset'],Camera:['Built-in camera','External camera'],Speaker:['Built-in speakers','Headset']};
+function popup(){
+  if(S.pop==='mic')return`<div class="pop"><h2>Mic and camera settings</h2>${Object.entries(DEV).map(([k,o])=>`<label class="f">${k}<select data-d="${k}">${o.map(x=>`<option ${S.dev[k]===x?'selected':''}>${x}</option>`).join('')}</select></label>`).join('')}<p class="sm mut">Sample list. The live version shows your own devices.</p></div>`;
+  if(S.pop==='send')return`<div class="pop"><h2>Send to the lead\u2019s screen</h2>${[['form','Our form'],['booking','Booking'],['slides','Slides']].map(([k,n])=>{const on=S.share===(k==='slides'||k);return`<button class="row ${on?'on':''}" data-act="send" data-v="${k}"><b>${n}</b>${on?'<span class="mut">On their screen. Tap to stop.</span>':''}</button>`}).join('')}</div>`;
+  return''}
+const sendBtn=k=>`<button class="btn" data-act="send" data-v="${k}">${S.share===k?'Stop showing':'Show on caller\u2019s screen'}</button>`;
+function panel(k){
+  if(k==='studies')return STUDIES.map((s,i)=>`<button class="row ${S.study===i?'on':''}" aria-pressed="${S.study===i}" data-act="study" data-v="${i}"><b>${esc(s.n)}</b><span class="mut">${esc(s.s)}</span></button>`).join('')+'<p class="sm mut">Confirm with Entrust which studies are open.</p>';
+  if(k==='answers')return ANSWERS.map(([q,a],i)=>`<button class="row ${S.ans===i?'on':''}" aria-expanded="${S.ans===i}" data-act="ans" data-v="${i}"><b>${esc(q)}</b>${S.ans===i?`<span class="a sayc">${esc(a)}</span>`:''}</button>`).join('');
+  if(k==='form')return`<label class="f">Name<input data-f="name" value="${esc(S.form.name)}"></label><div class="two"><label class="f">Phone<input data-f="phone" type="tel" value="${esc(S.form.phone)}"></label><label class="f">Email<input data-f="email" type="email" value="${esc(S.form.email)}"></label></div><label class="f">Notes for the study team<textarea data-f="notes" rows="3">${esc(S.form.notes)}</textarea></label><div>${sendBtn('form')}</div>`;
+  if(k==='booking')return`<h2>Day</h2><div class="chips">${days.map((d,i)=>chip('day',i,S.day===i,dayName(d))).join('')}</div><h2 style="margin-top:8px">Time</h2><div class="chips">${Object.keys(TIMES).map(x=>chip('half',x,S.half===x)).join('')}</div><div class="chips">${TIMES[S.half].map(x=>chip('time',x,S.time===x)).join('')}</div><div class="chips" style="margin-top:4px"><button class="btn go" data-act="book" ${when()&&!S.booked?'':'disabled'}>${S.booked?'Booked':when()?'Book '+esc(when()):'Pick a day and time'}</button> ${sendBtn('booking')}</div><p class="sm mut">Sample times. Entrust\u2019s real calendar goes here.</p>`;
+  const s=SLIDES[S.slide];return`<div class="slide" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 25%,rgba(0,0,0,.88)),url(${PIC+s.img}.webp);background-position:${s.pos||'center'}"><strong>${esc(s.t)}</strong><span>${esc(s.sub)}</span></div><div class="thumbs">${SLIDES.map((x,i)=>`<button data-act="slide" data-v="${i}" aria-label="Slide ${i+1}: ${esc(x.t)}" aria-pressed="${S.slide===i}" class="${S.slide===i?'on':''}" style="background-image:url(${PIC+x.img}.webp);background-position:${x.pos||'center'}"><i>${i+1}</i></button>`).join('')}</div><div><button class="btn go" data-act="share">${S.share===true?'Stop showing':'Show on caller\u2019s screen'}</button></div><p class="sayc">${esc(s.say)}</p><p class="sm mut">Entrust\u2019s own numbers. Confirm with them before real calls.</p>`;
+}
+const ACT={
+  tog(v){shut.has(+v)?shut.delete(+v):shut.add(+v)},
+  step(v){S.step=+v;shut.delete(+v);const t=STEPS[v];S.tool=t.tool;if(t.info)S.info=t.info}, /* FAQ step: never invite questions; it ticks when one is answered or the call is booked */
+  tool(v){open(v)},
+  study(v){if(S.study!=v){S.study=+v;S.a={}}},
+  a(v){const[k,x]=v.split('|');S.a[k]=x},
+  ans(v){S.info='answers';S.ans=S.ans==v?-1:+v},
+  day(v){S.day=+v;S.booked=S.read=false}, time(v){S.time=v;S.booked=S.read=false},
+  half(v){if(S.half!==v){S.half=v;S.time='';S.booked=S.read=false}S.tool='booking'},
+  book(){S.booked=true;if(S.share==='booking')S.share=false;S.step=5;shut.delete(5);S.tool='form'},
+  read(){S.read=!S.read}, slide(v){S.slide=+v}, share(){S.share=S.share!==true;if(S.share)S.faq='Slide shown'}, phone(){S.share=S.share==='phone'?false:'phone'}, stop(){S.share=false}, mute(){S.mute=!S.mute}, cam(){S.cam=!S.cam},
+  fix(){S.tool='form';setTimeout(()=>$('[data-f=name]').focus())}, note(){S.tool='form';setTimeout(()=>$('[data-f=notes]').focus())},
+  pop(v){S.pop=S.pop===v?'':v}, send(v){const k=v==='slides'||v,on=S.share===k;S.share=on?false:k;S.tool=v;if(k===true&&!on)S.faq='Slide shown'},
+  end(){const r=[['Caller',S.form.name],['Study',S.study>=0?STUDIES[S.study].n:''],['Basics',got(2)],['Booked',S.booked?when():'Not booked'],['Notes',S.form.notes]];
+    $('#end').innerHTML=`<h2>Call summary</h2><dl>${r.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b||'-')}</dd>`).join('')}</dl><div class="foot"><button class="btn go" data-act="fresh">Start a new call</button><button class="btn" data-act="back">Back to call</button></div>`;$('#end').showModal()},
+  fresh(){$('#end').close();blank()}, back(){$('#end').close()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const{act,v}=b.dataset;const own=b.closest('.step');if(own&&act!=='step'&&act!=='tog'&&+own.dataset.i!==S.step)ACT.step(own.dataset.i);if(act!=='pop')S.pop='';ACT[act](v);draw();if(act==='book'||act==='step')$('.step.open').scrollIntoView({block:'nearest'});
+  const n=document.querySelector(`[data-act="${act}"]`+(v!=null?`[data-v="${CSS.escape(v)}"]`:''));if(n&&!$('#end').open)n.focus({preventScroll:true})});
+document.addEventListener('input',e=>{const d=e.target.dataset;
+  if(d.d)S.dev[d.d]=e.target.value;
+  if(d.f){S.form[d.f]=e.target.value;draw(true)}
+  if(d.edit){words[d.edit]=e.target.value;try{localStorage.setItem(KEY,JSON.stringify(words))}catch(x){}}});
+document.addEventListener('click',e=>{if(S.pop&&!e.target.closest('[data-act],#ctl')){S.pop='';draw(true)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pop){S.pop='';draw(true)}});
+/* clicking anywhere in a step makes it the current one and opens its tools */
+document.addEventListener('click',e=>{const o=e.target.closest('.step');if(!o||editing||e.target.closest('button')||String(getSelection())||+o.dataset.i===S.step)return;ACT.step(o.dataset.i);draw()});
+$('#edit').onclick=()=>{editing=!editing;draw()};
+document.addEventListener('click',e=>{document.querySelectorAll('.menu[open]').forEach(m=>{if(!m.contains(e.target)||e.target.closest('#reset,[data-act=end]'))m.open=false})});
+document.addEventListener('keydown',e=>{const m=$('.menu[open]');if(e.key==='Escape'&&m){m.open=false;m.querySelector('summary').focus()}});
+$('#reset').onclick=()=>{blank();draw()};
+$('#copy').onclick=async()=>{const t=STEPS.map(s=>s.name+'\n'+say(s)).join('\n\n');
+  try{await navigator.clipboard.writeText(t)}catch(x){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}
+  $('#copy').textContent='Copied';setTimeout(()=>$('#copy').textContent='Copy script',1500)};
+setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
+blank();draw();
+</script>
+</body>
+</html>
