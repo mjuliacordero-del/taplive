@@ -127,6 +127,17 @@ dialog h2{font-size:20px;margin-bottom:12px}
 dl{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0 0 18px}dt{color:var(--mut)}dd{margin:0}
 @media(max-width:1320px){#ctl{gap:5px;grid-template-columns:auto auto 34px auto auto}#ctl>.btn{font-size:12.5px;padding-left:5px;padding-right:5px}.checks{grid-template-columns:1fr}.ck{padding:1px 0}}
 @media(max-width:1080px){body{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}.rail{display:none}header{flex-wrap:wrap;padding:12px 16px;position:relative}.menu{position:static}.about{right:16px}main{grid-template-columns:1fr;padding:16px}.cam{order:0}.q{flex-wrap:wrap}.tabs{overflow-x:auto}footer .em{margin-left:0}}
+/* ===== LIGHT SCRIPT, QUIET SIDES (her pick 2027-01-01; other looks in entrust-script-looks.html) ===== */
+main .col:not([aria-label=Script]) .panel{background:transparent;border-color:transparent}
+main .col:not([aria-label=Script]) :is(.tabs,.ph){border-color:#1E2023}
+main .col:not([aria-label=Script]) .row:not(.on){background:transparent;border-color:transparent;border-bottom-color:#1E2023;border-radius:0;padding-left:2px}
+main .col:not([aria-label=Script]) .row:not(.on) b{font-weight:500;color:#C4C7CB}
+main .col:not([aria-label=Script]) .row:not(.on):hover b{color:#fff}
+main .col:not([aria-label=Script]) :is(input,textarea){background:#0C0D0E;border-color:#2B2D31}
+#tabs [aria-selected=true],#itabs [aria-selected=true]{border-color:#8A8D93}
+.col[aria-label=Script] .panel{--card:#FAF8F4;--ink:#1B1C20;--mut:#62656B;--line:#DEDAD2;--edge:#B9B5AC;--soft:#F0EDE6;--tint:#DDF1E7;--green:#137A52;--redt:#FBE3DF;--red:#A93226;--do:#A81E62;--sayc:#1B5AA6;--askc:#6A35C2;background:var(--card);color:var(--ink);border-color:var(--card);color-scheme:light}
+main .step.open{background:#F0EDE6}main .step.open .num{color:#fff}main .step.done .num{color:#fff}
+main .tag{background:#FBE0EC}main button.tag:hover{background:#F6CBDD}
 </style>
 </head>
 <body>
